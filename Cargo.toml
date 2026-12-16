@@ -1,0 +1,45 @@
+[package]
+name = "hopaganda-render"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Deterministic Hopaganda layouts and canonical packed pixels for Linux previews and the relay"
+publish = false
+
+[features]
+default = []
+# Shared verification fixtures, usable on Linux and the relay.
+fixtures = []
+# Host preview PNG. Leave disabled in firmware builds.
+png = ["dep:png"]
+# Conversions from the portable wire records.
+proto = ["dep:hopaganda-proto"]
+
+[dependencies]
+hopaganda-proto = { path = "../hopaganda-proto", optional = true }
+miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }
+png = { version = "0.17", optional = true }
+qrcodegen = "1.8"
+sha2 = { version = "0.10", default-features = false }
+
+[dev-dependencies]
+png = "0.17"
+rqrr = "0.10"
+sha2 = "0.10"
+
+[build-dependencies]
+png = "0.17"
+sha2 = "0.10"
+
+[workspace]
+members = ["tools/fontgen"]
+default-members = ["."]
+resolver = "3"
+
+[[test]]
+name = "fixtures"
+required-features = ["fixtures"]
+
+[[example]]
+name = "preview"
+required-features = ["fixtures", "png"]

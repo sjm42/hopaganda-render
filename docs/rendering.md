@@ -47,3 +47,47 @@ Start with compiled templates. A future relay may cache versioned declarative la
 ## Verification fixtures
 
 Compare Linux and S3 pixel hashes for plain text, markup, rotated corner labels, monochrome and palette strips, an absent logo and a synthetic logo. Change font or configuration and check invalidation. Test a long guest password, escaping, non-ASCII, whitespace and unsupported characters. Decode QR codes independently from the final packed pixels and compare the recovered credentials byte for byte. Test real Android and iOS scans separately. Report peak memory, render time, compressed size and revision. No reference hashes have been measured yet.
+
+## Implementation decisions (unreleased 0.1.0)
+
+These choices fill gaps in the design above. Each is local to the renderer unless marked **coordinate**.
+
+- **Determinism by construction.** Glyphs are committed 1-bit strikes rasterized offline from the pinned font (see
+  [font notices](../assets/fonts/README.md)). Runtime layout, blitting, QR placement and rotation use integers only.
+  The library cross-compiles for `xtensa-esp32s3-espidf`. Strikes cost about 0.9 MB of flash.
+- **Sizes.** Headings 56 → 40 bold, body 32, labels and instruction 24, footer 20. Credentials shrink together
+  through 32, 28, 24 and 20 bold, then break at character boundaries. 20 px is the provisional legibility floor.
+- **Inputs.** `Document` is the renderer's typed input. Only PlainText and Blank map from `hopaganda-proto` today;
+  Announcement, Wifi, TextQr and Information use the field order proposed in the protocol, at template revision 1.
+  **Coordinate** their wire assignment and byte limits with the protocol owner.
+- **Wi-Fi validation.** SSID 1–32 bytes. Passphrase 8–63 bytes, or exactly 64 hex digits. Every credential
+  character must have a bold glyph, otherwise the layout is rejected. Control characters and U+00A0 are rejected.
+- **Markup scope.** PlainText, Announcement body and TextQr body use markup. Titles, headings, labels, footers,
+  Information pairs, credentials and QR text are literal.
+- **Colour.** Foreground and heading black, accent blue, success green, warning and important red. Yellow is not used
+  for text. Mono and gray draw every text role black. QR codes, logos and credentials are always black on white.
+- **Rotation.** Clockwise: at 90° the logical top-left lands at the physical top-right.
+- **QR.** Medium error correction, raised if the version allows. Largest whole module within the budget, at least
+  3 px, otherwise the layout is rejected.
+- **Logo.** Downscaled to fit 256 × 64 by integer box filtering, composited on white, thresholded at half luminance.
+  `HOPAGANDA_LOGO` can point at another file. A malformed runtime bitmap is ignored.
+- **Identity.** `identity()` hashes renderer version, `LAYOUT_REVISION`, font strikes, profile, template and every
+  visible field. The logo counts only when the document draws it. Revisions and timestamps are not inputs.
+- **Warnings.** At most 32 per render, deduplicated, ending in `More` when capped. Errors never carry credential
+  text, and `Debug` output for documents and frames hides content.
+- **Test pattern.** A local `Document::TestPattern` with palette strips, border, corner labels and an up arrow, for
+  checking palette order and rotation on a panel. It has no wire template.
+
+### Open questions
+
+- A space at a wrapped credential's line end or start is invisible. Is a visible marker wanted?
+- ZXing suggests quoting an SSID or password that looks like hex. This is not implemented, because iOS support is
+  unclear. Test on real phones.
+- The legibility floor, QR minimum module size and colour roles need measurement on real panels.
+
+### Measurements
+
+Linux x86_64 release build, `cargo run --release --example preview --features fixtures,png`: about 0.5 ms per
+Wi-Fi layout, under 0.2 ms for text, 2.7–5.7 KB zlib for Wi-Fi frames. Peak heap is one frame (192,000 bytes for
+six colours) plus the QR matrix and small layout vectors. Not yet measured on the ESP32-S3. Reference fingerprints
+live in `tests/fixtures.rs`. Matching S3 output, real phone scans and panel checks are still outstanding.

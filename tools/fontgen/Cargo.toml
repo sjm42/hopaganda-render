@@ -1,0 +1,11 @@
+[package]
+name = "hopaganda-fontgen"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Offline generator for the renderer's pinned JetBrains Mono bitmap strikes"
+publish = false
+
+[dependencies]
+fontdue = "0.9"
+sha2 = "0.10"
