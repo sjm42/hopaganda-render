@@ -1,0 +1,49 @@
+# Rendering design
+
+## Public boundary
+
+Inputs are a resolved typed directive, physical width and height, orientation, format, template version, renderer version and deterministic assets. Output is the [shared packed framebuffer](https://github.com/sjm42/hopaganda-proto/blob/master/docs/rendering.md) plus structured layout warnings or a failure. Never depend on host-local fonts, a clock, network data, ESP-IDF or controller-specific palette codes.
+
+Politburo supplies localized values. A relay owns layout, font rendering and QR generation. A sign handles controller-specific conversion. Use integer or fixed-point layout where practical, with explicit rounding. Produce a host PNG from the very same pixels. Browser canvas or relay PNG output is deferred. Do not retain framebuffers across requests on the relay.
+
+## Guest Wi-Fi layout
+
+The first rich layout displays one visible WPA/WPA2 Personal network. Include both the human-readable password and a locally generated join QR. Keep guest credentials independent of infrastructure settings. No hidden or enterprise SSIDs, open networks, multiple networks or QR-only policy required initially.
+
+| Region | Landscape starting layout |
+|---|---|
+| Header | Optional embedded company mark, then heading, default “Welcome!” |
+| Left column | Configurable “Guest Wi-Fi” and “Password” labels with literal values |
+| Right column | Black QR on white with an approximately 300 px square budget |
+| Instruction | Configurable “Scan to connect” below the code |
+
+Allow roughly 20 px margins. For portrait, stack blocks and recompute the available area. Render in logical coordinates and rotate into the native physical frame. Support 0°, 90°, 180° and 270° clockwise.
+
+Preserve case, spaces and punctuation. Reduce font size within a tested legibility range, then wrap at character boundaries without inserting a hyphen or changing the stored value. If the complete credential cannot be shown alongside a valid QR, reject the layout, retain the previous good state and report the error. Never truncate credential or QR content.
+
+Use the [ZXing Wi-Fi convention](https://github.com/zxing/zxing/wiki/Barcode-Contents#wi-fi-network-config-android-ios-11). An illustrative payload is `WIFI:T:WPA;S:Example-Guest;P:example-password;;`. Escape backslashes, semicolons, commas, double quotes and colons in individual fields. Use integer modules, a [four-module quiet zone](https://www.qrcode.com/en/howto/code.html) on all sides and no logo overlay. Validate capacity and scan at the intended distance. The general TextQr layout accepts literal QR text.
+
+## Typography and authoring
+
+Use a pinned subset of [JetBrains Mono](https://www.jetbrains.com/lp/mono/) regular, bold, italic and bold italic without programming ligatures. Include the copyright and [SIL Open Font License](https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt) with redistributed fonts. Validate Latin and extended Latin including Finnish, Swedish and Baltic examples, Greek, Cyrillic, common punctuation, degree and currency signs. UTF-8 input is broader than glyph coverage. Provide a predictable fallback and warning. Do not present an ambiguous replacement glyph as a valid credential.
+
+Starting sizes in pixels are 56 and 40 for headings, 32 for body, 24 for small text and 18–20 for footer. Test at moderate viewing distance. Tune metrics from real panels.
+
+| Author input | Meaning |
+|---|---|
+| `# Heading` and `## Heading` at line start | Large and small heading |
+| `*text*`, `**text**`, `***text***` | Italic, bold, both |
+| Newline and empty line | Line break and paragraph break |
+| `[accent]text[/accent]` | Named colour resolved by the template |
+
+Proposed roles include foreground, background, heading, accent, success, warning and important. Map to a limited six-colour palette or monochrome emphasis. Preserve contrast, especially for QR and passwords. No inverted theme initially. Unmatched delimiters remain literal. Unknown colours inherit the default. Never parse markup in credential or QR fields. Wrap general text on words, truncate the last available line with an ellipsis where possible and return a warning. A changed transmission timestamp alone must never alter pixels.
+
+## Branding and evolution
+
+A public build works with no private files. An optional ignored `branding/company-logo.png` supplies a monochrome mark at build time. Target a box around 256 × 64 px preserving aspect ratio. Support omission even when the asset exists. The Linux and firmware builds need the same asset identity to predict matching pixels. Use fictional public fixtures only. No font or image upload service.
+
+Start with compiled templates. A future relay may cache versioned declarative layouts and receive only complete typed values. Evaluate Tera separately for flash, execution bounds and determinism before adopting a runtime engine. Never execute arbitrary author scripts.
+
+## Verification fixtures
+
+Compare Linux and S3 pixel hashes for plain text, markup, rotated corner labels, monochrome and palette strips, an absent logo and a synthetic logo. Change font or configuration and check invalidation. Test a long guest password, escaping, non-ASCII, whitespace and unsupported characters. Decode QR codes independently from the final packed pixels and compare the recovered credentials byte for byte. Test real Android and iOS scans separately. Report peak memory, render time, compressed size and revision. No reference hashes have been measured yet.
