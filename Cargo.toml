@@ -17,19 +17,19 @@ proto = ["dep:hopaganda-proto"]
 
 [dependencies]
 hopaganda-proto = { path = "../hopaganda-proto", optional = true }
-miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }
-png = { version = "0.17", optional = true }
+miniz_oxide = { version = "0.9", default-features = false, features = ["with-alloc"] }
+png = { version = "0.18", optional = true }
 qrcodegen = "1.8"
-sha2 = { version = "0.10", default-features = false }
+sha2 = { version = "0.11", default-features = false }
 
 [dev-dependencies]
-png = "0.17"
-rqrr = "0.10"
-sha2 = "0.10"
+png = "0.18"
+rqrr = "0.11"
+sha2 = "0.11"
 
 [build-dependencies]
-png = "0.17"
-sha2 = "0.10"
+png = "0.18"
+sha2 = "0.11"
 
 [workspace]
 members = ["tools/fontgen"]

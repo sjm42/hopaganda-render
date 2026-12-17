@@ -59,7 +59,8 @@ fn convert_logo(path: &PathBuf) -> Result<(u16, u16, Vec<u8>), String> {
     let mut decoder = png::Decoder::new(BufReader::new(file));
     decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
     let mut reader = decoder.read_info().map_err(|e| format!("logo: {e}"))?;
-    let mut buf = vec![0; reader.output_buffer_size()];
+    let size = reader.output_buffer_size().ok_or("logo: image too large")?;
+    let mut buf = vec![0; size];
     let info = reader.next_frame(&mut buf).map_err(|e| format!("logo: {e}"))?;
     let (w, h) = (info.width, info.height);
     let channels = info.color_type.samples();

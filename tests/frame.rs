@@ -146,7 +146,7 @@ fn png_preview_has_the_same_indices() {
         let png = frame.to_png().unwrap();
         let decoder = png::Decoder::new(std::io::Cursor::new(png));
         let mut reader = decoder.read_info().unwrap();
-        let mut buf = vec![0; reader.output_buffer_size()];
+        let mut buf = vec![0; reader.output_buffer_size().unwrap()];
         let info = reader.next_frame(&mut buf).unwrap();
         assert_eq!(info.color_type, png::ColorType::Indexed);
         assert_eq!(&buf[..info.line_size], frame.as_bytes());

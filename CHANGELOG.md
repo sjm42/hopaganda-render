@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Dependencies: `miniz_oxide` 0.9, `png` 0.18, `sha2` 0.11, `rqrr` 0.11. Fingerprints and strikes unchanged.
 - Canonical frame packing for formats 1–3, validation, SHA-256 fingerprint, zlib output and bounded decompression
   that rejects truncated, trailing, overlong and checksum-failing streams.
 - Templates PlainText, Announcement, Wifi, TextQr and Information, a local test pattern, 0°/90°/180°/270° rotation.
