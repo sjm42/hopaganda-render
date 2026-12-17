@@ -17,6 +17,7 @@ mod canvas;
 pub mod fixtures;
 mod font;
 pub mod frame;
+pub mod glyphs;
 mod identity;
 mod layout;
 mod markup;
@@ -35,7 +36,7 @@ pub use identity::identity;
 /// Crate version, part of every render identity.
 pub const RENDERER_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Bump whenever a layout change can alter pixels without a crate version change.
-pub const LAYOUT_REVISION: u16 = 1;
+pub const LAYOUT_REVISION: u16 = 2;
 /// Smallest supported logical width or height.
 pub const MIN_LOGICAL_DIMENSION: u16 = 200;
 

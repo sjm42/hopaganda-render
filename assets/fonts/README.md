@@ -26,6 +26,8 @@ These are the `fonts/ttf/` files of the upstream 2.304 release archive.
 cargo run -p hopaganda-fontgen -- /path/to/JetBrainsMono-2.304/fonts/ttf assets/fonts
 ```
 
-Rasterization uses `fontdue` (version pinned in `Cargo.lock`) with a 50 % coverage threshold, unhinted. Any change
-to the strikes changes `font_id()` and therefore every render identity, and the reference fingerprints in
-`tests/fixtures.rs` must be re-measured.
+Rasterization runs the fonts' own TrueType hinting instructions in monochrome mode with `skrifa` (the equivalent of
+FreeType's `FT_LOAD_TARGET_MONO`), which snaps stems to whole pixels, then fills the hinted outlines with `zeno` and
+keeps pixels with at least 50 % coverage. Both versions are pinned in `Cargo.lock`. Any change to the strikes
+changes `font_id()` and therefore every render identity. Bump `LAYOUT_REVISION` and re-measure the reference
+fingerprints in `tests/fixtures.rs`.

@@ -43,3 +43,7 @@ required-features = ["fixtures"]
 [[example]]
 name = "preview"
 required-features = ["fixtures", "png"]
+
+[[example]]
+name = "frame"
+required-features = ["fixtures"]

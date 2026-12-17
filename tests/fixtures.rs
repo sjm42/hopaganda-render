@@ -10,19 +10,19 @@ use hopaganda_render::{fixtures, render};
 const EXPECTED: &[(&str, &str)] = &[
     (
         "plain-hi",
-        "435495fc40e7589a13ad44306491b71577229a082033e9feef502199f5b90479",
+        "3e6e78abfaa6a09d09c3cc51cff7b16915bdc83d3357a3b0f56444934f4d9579",
     ),
     (
         "plain-markup",
-        "c453e4495c08d010f65e56af04578e848d6d3f6d7b2f62958e981a486e527c77",
+        "287071617795aaf97b46236958a218a779f437cdc8049ce9488181ea2f4d231c",
     ),
     (
         "plain-scripts",
-        "b0172ac4143e6725dadf81f29c86a4d87c2a7455b7c567aee8f39c358772499f",
+        "aa9cef305d323d0e3c821c5a1242586a0ab570eac176429b6343e3035ede9731",
     ),
     (
         "plain-unsupported",
-        "41f14c047e6d445b68183e5387d50fdee583829e542d1a9ce7c65f6fceafc2af",
+        "e7503b93bcef2d46e39825d63ab1b4704215124d55ebb25bae32ffe628a2d872",
     ),
     (
         "blank",
@@ -30,67 +30,67 @@ const EXPECTED: &[(&str, &str)] = &[
     ),
     (
         "pattern-color6-0",
-        "b339acb1abdd7ebd34ad6727131ad7cdfa694c28443670c2f1edd6319ef295c6",
+        "c767cc5169f438c9d3c68e326f8b957894eef374bf76e528727c0ec59c48dab3",
     ),
     (
         "pattern-color6-90",
-        "95e716a302ce83f979e289b8720514f606f037fb017ed9566add788de2bb4080",
+        "c650751c5f9ad49c956a13c51a06fc081a70e7b2f527abfc5d67f3c61c2f6888",
     ),
     (
         "pattern-color6-180",
-        "50a19586082f00314fa4ec8699cbc68a0ed293cfd0e61b21dba7940f900b9c75",
+        "0f39ee039fa75b1cca24e8fc92fe8f5c05b4bc9ceca8ea88b0bda1c17b02196e",
     ),
     (
         "pattern-color6-270",
-        "d7cca0bc2d7b5d2b4e7abe1f39fc862c0ef7757924edd0e5e5b32e0c08462c18",
+        "34270610f7ceb54c5c7224bc679ccef0c75065d7d359bef1374c0fad42ab3869",
     ),
     (
         "pattern-mono",
-        "fe5f6269e4d4f88acf7b3f4eca24aa765b3e83baf9f2a0f21959328774e2137d",
+        "4b228f00cce0c0e8ed86cfdbc011f1b9254bbc596d812657b51335bdab007a09",
     ),
     (
         "pattern-gray",
-        "97027a9df7600e36a741df79fe0a9a7f691e457dbaade400c0b6dd0944179a06",
+        "c402a200a52da1cca5af20c2bd6a1c56f2b9d5474b20f28c5e6c2f99a968524e",
     ),
     (
         "wifi-unbranded",
-        "2f985035dfd7937709bdaf1c69185f0ba4afa417a80df4f61d7c1947c3b7c464",
+        "0783cd61e123e234c101d1261e635ced3e4490d4e9bbc451223932dca04fad58",
     ),
     (
         "wifi-logo",
-        "8a3140ea3d4e4589a72a9df055ab003ceeeec930a7307cbca7f6fcd909b2f794",
+        "1bca8c7801c59e1b18e8b4f261b8c0a6bffe3e4d3942b295600c215943226872",
     ),
     (
         "wifi-logo-hidden",
-        "2f985035dfd7937709bdaf1c69185f0ba4afa417a80df4f61d7c1947c3b7c464",
+        "0783cd61e123e234c101d1261e635ced3e4490d4e9bbc451223932dca04fad58",
     ),
     (
         "wifi-portrait-logo",
-        "711eca4b94b4e005013babe0fc425084319df4640aef4670e6c4aefda31a59e0",
+        "cd65d05d2257b3269b21dd8da1c98d562cb58de686805646a0597d907980bcdc",
     ),
     (
         "wifi-long",
-        "88001d35dc522f5ac8c9b9bac2ca0ceff58fab4c914b7f3230b37156b0fa6fad",
+        "fe12f05c2429ca204a28b6d3504ce85eb5b109755cda340542a3280b86cdb50f",
     ),
     (
         "wifi-long-portrait",
-        "3e8ee298089a4fc4f9ac8c743259c5dc7e5621ad16cad8f4905327e5204257b1",
+        "d8eb4cd5528e603000d618b9bcda6617df4b3ee91b413ec83b53298c406d5fbb",
     ),
     (
         "wifi-labels",
-        "b3f0d781f93ae04a76df096b878868f1058d0602b4fc1e9cfa3a2cec631aba89",
+        "53f3de7fa769e089c4f0e7bcbb7070ac25ad8797d8abf96efd756129cdd0e6fe",
     ),
     (
         "announcement",
-        "c5204654484b3373616abb8ced65f2d056ec832ed785b74d548d4f662999fed0",
+        "95a5b33c9346962bd637b8f7db9791f7b3bf294a6eb5b057fe1730d90d15629d",
     ),
     (
         "text-qr",
-        "81e59fe7fdb0412b171b1eb5dc25d634496c3d87b9aa89d1690071fa63d9d45c",
+        "9e00682c308ddc46defd5c12fc0c5d390c6cddb0ac9f823bad2898fdf16e6cd2",
     ),
     (
         "information",
-        "8bb3c3d9b75244540c9e05454243d124edbb01ad4d980d2d99afb7c087b9c36c",
+        "ef07df6355ce45dae0487b43754ee5763c571bc2f22db6b12fd9895e34e2a456",
     ),
 ];
 

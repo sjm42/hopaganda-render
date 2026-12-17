@@ -12,23 +12,43 @@ use crate::Style;
 pub const SIZES: [u16; 6] = [20, 24, 28, 32, 40, 56];
 
 macro_rules! strikes {
-    ($style:literal) => {
-        [
-            include_bytes!(concat!("../assets/fonts/", $style, "-20.hgf")).as_slice(),
-            include_bytes!(concat!("../assets/fonts/", $style, "-24.hgf")).as_slice(),
-            include_bytes!(concat!("../assets/fonts/", $style, "-28.hgf")).as_slice(),
-            include_bytes!(concat!("../assets/fonts/", $style, "-32.hgf")).as_slice(),
-            include_bytes!(concat!("../assets/fonts/", $style, "-40.hgf")).as_slice(),
-            include_bytes!(concat!("../assets/fonts/", $style, "-56.hgf")).as_slice(),
-        ]
+    ($($name:ident = $file:literal;)*) => {
+        /// The embedded strike files, one constant per style and size. A program that names only some of them links
+        /// only those; the layout engine's table links all.
+        pub mod strikes {
+            $(
+                #[doc = concat!("`", $file, ".hgf`")]
+                pub const $name: &[u8] = include_bytes!(concat!("../assets/fonts/", $file, ".hgf"));
+            )*
+        }
     };
 }
 
+strikes! {
+    REGULAR_20 = "regular-20"; REGULAR_24 = "regular-24"; REGULAR_28 = "regular-28";
+    REGULAR_32 = "regular-32"; REGULAR_40 = "regular-40"; REGULAR_56 = "regular-56";
+    BOLD_20 = "bold-20"; BOLD_24 = "bold-24"; BOLD_28 = "bold-28";
+    BOLD_32 = "bold-32"; BOLD_40 = "bold-40"; BOLD_56 = "bold-56";
+    ITALIC_20 = "italic-20"; ITALIC_24 = "italic-24"; ITALIC_28 = "italic-28";
+    ITALIC_32 = "italic-32"; ITALIC_40 = "italic-40"; ITALIC_56 = "italic-56";
+    BOLD_ITALIC_20 = "bold-italic-20"; BOLD_ITALIC_24 = "bold-italic-24"; BOLD_ITALIC_28 = "bold-italic-28";
+    BOLD_ITALIC_32 = "bold-italic-32"; BOLD_ITALIC_40 = "bold-italic-40"; BOLD_ITALIC_56 = "bold-italic-56";
+}
+
+use strikes::*;
+
 static STRIKES: [[&[u8]; 6]; 4] = [
-    strikes!("regular"),
-    strikes!("bold"),
-    strikes!("italic"),
-    strikes!("bold-italic"),
+    [REGULAR_20, REGULAR_24, REGULAR_28, REGULAR_32, REGULAR_40, REGULAR_56],
+    [BOLD_20, BOLD_24, BOLD_28, BOLD_32, BOLD_40, BOLD_56],
+    [ITALIC_20, ITALIC_24, ITALIC_28, ITALIC_32, ITALIC_40, ITALIC_56],
+    [
+        BOLD_ITALIC_20,
+        BOLD_ITALIC_24,
+        BOLD_ITALIC_28,
+        BOLD_ITALIC_32,
+        BOLD_ITALIC_40,
+        BOLD_ITALIC_56,
+    ],
 ];
 
 const HEADER: usize = 16;
@@ -36,6 +56,7 @@ const RECORD: usize = 16;
 
 #[derive(Clone, Copy)]
 pub(crate) struct Strike {
+    pub size: u16,
     pub advance: u16,
     pub ascent: u16,
     pub line_height: u16,
@@ -65,13 +86,18 @@ impl Strike {
     /// Look up a compiled strike. `None` only for an unknown size or corrupted embedded data.
     pub fn get(style: Style, size: u16) -> Option<Self> {
         let slot = SIZES.iter().position(|&s| s == size)?;
-        let blob: &'static [u8] = STRIKES[style as usize][slot];
-        if blob.get(..4)? != b"HGF1" || u16_at(blob, 4)? != size {
+        Self::parse(STRIKES[style as usize][slot]).filter(|strike| strike.size == size)
+    }
+
+    /// Parse one strike file. `None` for anything that is not a well-formed strike.
+    pub fn parse(blob: &'static [u8]) -> Option<Self> {
+        if blob.get(..4)? != b"HGF1" {
             return None;
         }
         let count = usize::from(u16_at(blob, 14)?);
         let table_end = HEADER + count * RECORD;
         let strike = Self {
+            size: u16_at(blob, 4)?,
             advance: u16_at(blob, 6)?,
             ascent: u16_at(blob, 8)?,
             line_height: u16_at(blob, 12)?,

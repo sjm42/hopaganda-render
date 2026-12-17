@@ -27,7 +27,7 @@ Use the [ZXing Wi-Fi convention](https://github.com/zxing/zxing/wiki/Barcode-Con
 
 Use a pinned subset of [JetBrains Mono](https://www.jetbrains.com/lp/mono/) regular, bold, italic and bold italic without programming ligatures. Include the copyright and [SIL Open Font License](https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt) with redistributed fonts. Validate Latin and extended Latin including Finnish, Swedish and Baltic examples, Greek, Cyrillic, common punctuation, degree and currency signs. UTF-8 input is broader than glyph coverage. Provide a predictable fallback and warning. Do not present an ambiguous replacement glyph as a valid credential.
 
-Starting sizes in pixels are 56 and 40 for headings, 32 for body, 24 for small text and 18–20 for footer. Test at moderate viewing distance. Tune metrics from real panels.
+Starting sizes in pixels are 56 and 40 for headings, 32 for body and 24 for small text and footer. Test at moderate viewing distance. Tune metrics from real panels: on the E1002, hinted regular 24 px reads well and 20 px looks thin.
 
 | Author input | Meaning |
 |---|---|
@@ -55,8 +55,11 @@ These choices fill gaps in the design above. Each is local to the renderer unles
 - **Determinism by construction.** Glyphs are committed 1-bit strikes rasterized offline from the pinned font (see
   [font notices](../assets/fonts/README.md)). Runtime layout, blitting, QR placement and rotation use integers only.
   The library cross-compiles for `xtensa-esp32s3-espidf`. Strikes cost about 0.9 MB of flash.
-- **Sizes.** Headings 56 → 40 bold, body 32, labels and instruction 24, footer 20. Credentials shrink together
-  through 32, 28, 24 and 20 bold, then break at character boundaries. 20 px is the provisional legibility floor.
+- **Sizes.** Headings 56 → 40 bold, body 32, labels, instruction and footer 24. Credentials shrink together
+  through 32, 28 and 24 bold, then break at character boundaries. 24 px is the legibility floor, chosen on the
+  E1002 panel. Body text stays regular so that bold markup keeps its meaning.
+- **Hinting.** Strikes come from the fonts' TrueType instructions run in monochrome mode, so stems are whole pixels
+  and even. Unhinted regular strikes looked ragged on the panel.
 - **Inputs.** `Document` is the renderer's typed input. Only PlainText and Blank map from `hopaganda-proto` today;
   Announcement, Wifi, TextQr and Information use the field order proposed in the protocol, at template revision 1.
   **Coordinate** their wire assignment and byte limits with the protocol owner.

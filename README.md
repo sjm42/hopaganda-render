@@ -24,7 +24,7 @@ let stream = rendered.frame.compress(); // zlib for BLE; fingerprint() for verif
 
 | Feature | Use |
 |---|---|
-| *(none)* | Firmware: layout, pixels, fingerprint, zlib |
+| *(none)* | Firmware: layout, pixels, fingerprint, zlib, and `glyphs` for single lines on local screens |
 | `png` | Host preview PNG from the exact frame (Politburo, tools) |
 | `proto` | `Document::from_operation` for `hopaganda-proto` records |
 | `fixtures` | Shared verification fixtures for cross-target hash comparison |
@@ -32,7 +32,12 @@ let stream = rendered.frame.compress(); // zlib for BLE; fingerprint() for verif
 ```sh
 cargo test --all-features
 cargo run --example preview --features fixtures,png -- /tmp/preview   # hashes, sizes, timings, PNGs
+cargo run --example frame --features fixtures -- wifi-logo /tmp/frame.zlib   # one zlib frame for a sign
 ```
+
+A sign's own screens can use `hopaganda_render::glyphs`: `Font::parse(strikes::BOLD_40)` draws single lines through a
+caller-supplied pixel writer. Naming individual strikes links only those, about 17–89 KB each. `Font::get` and the
+layout engine link all 24, about 0.9 MB.
 
 - [Layouts, typography, branding and validation](docs/rendering.md)
 - [Canonical pixels and delivery](https://github.com/sjm42/hopaganda-proto/blob/master/docs/rendering.md) · [Directive schemas](https://github.com/sjm42/hopaganda-proto/blob/master/docs/protocol.md)

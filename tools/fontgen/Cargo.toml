@@ -7,5 +7,6 @@ description = "Offline generator for the renderer's pinned JetBrains Mono bitmap
 publish = false
 
 [dependencies]
-fontdue = "0.9"
 sha2 = "0.10"
+skrifa = "0.50"
+zeno = "0.3"

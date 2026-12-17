@@ -19,11 +19,12 @@ const GAP: i32 = 16;
 const COLUMN_GAP: i32 = 24;
 const QR_BUDGET: i32 = 300;
 const HEADING_SIZES: [u16; 2] = [56, 40];
-/// Credential sizes, largest first. The smallest is the bottom of the legibility range.
-const CREDENTIAL_SIZES: [u16; 4] = [32, 28, 24, 20];
+/// Credential sizes, largest first. The smallest is the bottom of the legibility range: on the E1002 panel, hinted
+/// 24 px reads well and 20 px looks thin.
+const CREDENTIAL_SIZES: [u16; 3] = [32, 28, 24];
 const LABEL_SIZE: u16 = 24;
 const SMALL_SIZE: u16 = 24;
-const FOOTER_SIZE: u16 = 20;
+const FOOTER_SIZE: u16 = 24;
 const BODY_SIZES: Sizes = Sizes {
     heading1: 56,
     heading2: 40,
@@ -723,5 +724,20 @@ mod tests {
         let (small, _) = credentials(["", ""], ["s", &pass], 436, 120).unwrap();
         assert_eq!(big.rows[0].size, 32);
         assert!(small.rows[0].size < 32);
+    }
+
+    #[test]
+    fn credentials_never_go_below_the_legibility_floor() {
+        let pass = "0123456789".repeat(8);
+        let floor = CREDENTIAL_SIZES[CREDENTIAL_SIZES.len() - 1];
+        assert_eq!(floor, 24);
+        let mut fitted = 0;
+        for height in (20..400).step_by(4) {
+            if let Ok((block, _)) = credentials(["Network", "Password"], ["s", &pass], 436, height) {
+                assert!(block.rows.iter().all(|row| row.size >= floor), "height {height}");
+                fitted += 1;
+            }
+        }
+        assert!(fitted > 0);
     }
 }
