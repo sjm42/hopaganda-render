@@ -171,7 +171,7 @@ fn wifi_qr_decodes_to_exact_credentials_in_every_rotation() {
 
 #[test]
 fn text_qr_is_literal() {
-    let qr_text = "https://example.com/menu?a=1;b=*bold*&c=[accent]";
+    let qr_text = "https://example.com/menu?a=1;b=*bold*&c=[red]";
     for rotation in [Rotation::Deg0, Rotation::Deg90] {
         let frame = rendered(&Document::TextQr { body: "Menu", qr_text }, &Profile::e1002(rotation));
         assert_eq!(decode_qr(&frame), [qr_text]);
@@ -456,10 +456,56 @@ fn logo_can_be_omitted() {
 fn documents_from_wire_operations() {
     use hopaganda_proto::Operation;
     let text = Operation::PlainText("Hi".into());
-    assert_eq!(
-        Document::from_operation(&text),
-        Some(Document::PlainText { text: "Hi" })
+    let debug = |o: &Operation<'_>| Document::with_operation(o, |d| format!("{d:?}"));
+    assert_eq!(debug(&text), format!("{:?}", Some(Document::PlainText { text: "Hi" })));
+    assert_eq!(debug(&Operation::Blank), "Some(Blank)");
+    assert_eq!(debug(&Operation::RemoveOverride), "None");
+    let info = Operation::Information(hopaganda_proto::Information {
+        title: "Info".into(),
+        pairs: vec![("A".into(), "1".into())],
+    });
+    let profile = landscape();
+    let from_wire = Document::with_operation(&info, |d| render(&d.unwrap(), &profile, &Branding::built_in()).unwrap());
+    let direct = render(
+        &Document::Information {
+            title: "Info",
+            pairs: &[("A", "1")],
+        },
+        &profile,
+        &Branding::built_in(),
+    )
+    .unwrap();
+    assert_eq!(from_wire.frame.fingerprint(), direct.frame.fingerprint());
+}
+
+/// Horizontal extent of non-white pixels.
+fn ink_columns(frame: &Frame) -> Option<(u16, u16)> {
+    let columns: Vec<u16> = (0..frame.width())
+        .filter(|&x| (0..frame.height()).any(|y| frame.get(x, y).is_some_and(|p| p != 0)))
+        .collect();
+    Some((*columns.first()?, *columns.last()?))
+}
+
+#[test]
+fn centred_lines_sit_in_the_middle() {
+    let profile = landscape();
+    let left = rendered(&Document::PlainText { text: "Hello" }, &profile);
+    let centred = rendered(
+        &Document::PlainText {
+            text: "[center]\nHello\n[/center]",
+        },
+        &profile,
     );
-    assert_eq!(Document::from_operation(&Operation::Blank), Some(Document::Blank));
-    assert_eq!(Document::from_operation(&Operation::RemoveOverride), None);
+    let single = rendered(
+        &Document::PlainText {
+            text: "[center]Hello[/center]",
+        },
+        &profile,
+    );
+    let (l0, _) = ink_columns(&left).unwrap();
+    let (c0, c1) = ink_columns(&centred).unwrap();
+    assert!(c0 > l0 + 100, "centred text starts well right of the margin");
+    let middle = i32::from(c0 + c1) / 2 - i32::from(centred.width() / 2);
+    assert!(middle.abs() <= 8, "ink centre {middle} px off the panel centre");
+    assert_eq!(indices(&centred), indices(&single));
 }

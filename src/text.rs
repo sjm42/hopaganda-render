@@ -23,6 +23,8 @@ pub(crate) struct Row {
     pub size: u16,
     /// Extra space above this row.
     pub gap: i32,
+    /// Centred in the block width whatever the block alignment.
+    pub center: bool,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -138,7 +140,12 @@ pub(crate) fn flow(lines: &[Line], sizes: &Sizes, width: i32, max_height: i32) -
             }
             used += gap + height;
             pending_gap = 0;
-            block.rows.push(Row { cells, size, gap });
+            block.rows.push(Row {
+                cells,
+                size,
+                gap,
+                center: line.center,
+            });
         }
     }
     if block.truncated {
@@ -185,8 +192,8 @@ pub(crate) fn draw(
         let strike = metrics(row.size)?;
         let row_width = text_width(row.size, row.cells.len())?;
         let left = match align {
-            Align::Left => x,
-            Align::Center => x + (width - row_width).max(0) / 2,
+            Align::Left if !row.center => x,
+            _ => x + (width - row_width).max(0) / 2,
         };
         let baseline = top + i32::from(strike.ascent);
         for (i, cell) in row.cells.iter().enumerate() {

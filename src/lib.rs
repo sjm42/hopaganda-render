@@ -36,7 +36,7 @@ pub use identity::identity;
 /// Crate version, part of every render identity.
 pub const RENDERER_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Bump whenever a layout change can alter pixels without a crate version change.
-pub const LAYOUT_REVISION: u16 = 2;
+pub const LAYOUT_REVISION: u16 = 4;
 /// Smallest supported logical width or height.
 pub const MIN_LOGICAL_DIMENSION: u16 = 200;
 
@@ -71,16 +71,19 @@ impl Style {
     }
 }
 
-/// Named colours that templates resolve to a palette index.
+/// Colours for text, resolved per output format. Templates use the first four; authors name the panel's ink colours
+/// in markup. Mono and gray formats draw every text colour black.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum Role {
     Foreground,
     Background,
     Heading,
-    Accent,
-    Success,
-    Warning,
-    Important,
+    /// Template labels: blue on colour panels.
+    Label,
+    Red,
+    Yellow,
+    Blue,
+    Green,
 }
 
 /// A 1-bit image, row-major, most significant bit first, rows not byte-aligned. Set bits draw black.
@@ -217,14 +220,43 @@ impl fmt::Debug for Document<'_> {
 }
 
 #[cfg(feature = "proto")]
-impl<'a> Document<'a> {
-    /// The document for a content operation. `RemoveOverride` resolves to inherited content first, so it has none.
-    pub fn from_operation(operation: &'a hopaganda_proto::Operation<'_>) -> Option<Self> {
+impl Document<'_> {
+    /// Run `f` with the document for a content operation. `RemoveOverride` resolves to inherited content first, so it
+    /// has none. A callback, because Information pairs need a temporary list of borrowed pairs.
+    pub fn with_operation<R>(
+        operation: &hopaganda_proto::Operation<'_>,
+        f: impl for<'d> FnOnce(Option<Document<'d>>) -> R,
+    ) -> R {
         use hopaganda_proto::Operation;
         match operation {
-            Operation::PlainText(text) => Some(Self::PlainText { text }),
-            Operation::Blank => Some(Self::Blank),
-            Operation::RemoveOverride => None,
+            Operation::PlainText(text) => f(Some(Document::PlainText { text })),
+            Operation::Blank => f(Some(Document::Blank)),
+            Operation::RemoveOverride => f(None),
+            Operation::Announcement(a) => f(Some(Document::Announcement {
+                title: &a.title,
+                body: &a.body,
+                footer: a.footer.as_deref(),
+            })),
+            Operation::Wifi(w) => f(Some(Document::Wifi(Wifi {
+                ssid: &w.ssid,
+                passphrase: &w.passphrase,
+                heading: w.heading.as_deref(),
+                network_label: w.network_label.as_deref(),
+                password_label: w.password_label.as_deref(),
+                scan_instruction: w.scan_instruction.as_deref(),
+                show_logo: w.show_logo,
+            }))),
+            Operation::TextQr(t) => f(Some(Document::TextQr {
+                body: &t.body,
+                qr_text: &t.qr_text,
+            })),
+            Operation::Information(i) => {
+                let pairs: alloc::vec::Vec<(&str, &str)> = i.pairs.iter().map(|(l, v)| (&**l, &**v)).collect();
+                f(Some(Document::Information {
+                    title: &i.title,
+                    pairs: &pairs,
+                }))
+            }
         }
     }
 }

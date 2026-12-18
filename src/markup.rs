@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
-//! The small author markup: `#`/`##` headings, `*`/`**`/`***` emphasis and `[role]…[/role]` colours.
+//! The small author markup: `#`/`##` headings, `*`/`**`/`***` emphasis, `[red]…[/red]` colours (black, red, yellow, blue, green) and
+//! `[center]…[/center]` lines.
 //!
+//! `[center]` and `[/center]` alone on their lines centre the lines between them. Wrapped around one line they
+//! centre that line. An opener without a closer, a closer without an opener and a nested opener stay literal.
 //! Unmatched delimiters stay literal. An emphasis opener must precede a non-space and a closer must follow one, so
 //! `2 * 3 * 4` stays literal. Matched pairs nest properly: closing a pair turns any open delimiter inside it into
 //! literal text. A matched tag with an unknown name is removed and its text inherits the surrounding colour. Never
@@ -22,7 +25,11 @@ pub(crate) enum Kind {
 pub(crate) struct Line {
     pub kind: Kind,
     pub cells: Vec<Cell>,
+    pub center: bool,
 }
+
+const CENTER_OPEN: &str = "[center]";
+const CENTER_CLOSE: &str = "[/center]";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) struct Cell {
@@ -32,27 +39,61 @@ pub(crate) struct Cell {
 }
 
 pub(crate) fn parse(text: &str, default_role: Role) -> Vec<Line> {
-    text.split('\n')
-        .map(|line| {
-            let line = line.strip_suffix('\r').unwrap_or(line);
-            if let Some(rest) = line.strip_prefix("## ") {
-                Line {
-                    kind: Kind::Heading2,
-                    cells: inline(rest, Role::Heading, Style::Bold),
-                }
-            } else if let Some(rest) = line.strip_prefix("# ") {
-                Line {
-                    kind: Kind::Heading1,
-                    cells: inline(rest, Role::Heading, Style::Bold),
-                }
-            } else {
-                Line {
-                    kind: Kind::Body,
-                    cells: inline(line, default_role, Style::Regular),
-                }
-            }
+    let raw: Vec<&str> = text
+        .split('\n')
+        .map(|line| line.strip_suffix('\r').unwrap_or(line))
+        .collect();
+    // Pair each block opener with the next closer. Markers inside a pair, and unpaired ones, stay literal.
+    let mut marker = alloc::vec![false; raw.len()];
+    let mut centred = alloc::vec![false; raw.len()];
+    let mut i = 0;
+    while i < raw.len() {
+        if raw[i] == CENTER_OPEN
+            && let Some(close) = raw[i + 1..].iter().position(|l| *l == CENTER_CLOSE).map(|p| i + 1 + p)
+        {
+            marker[i] = true;
+            marker[close] = true;
+            centred[i + 1..close].fill(true);
+            i = close + 1;
+        } else {
+            i += 1;
+        }
+    }
+    raw.iter()
+        .enumerate()
+        .filter(|(i, _)| !marker[*i])
+        .map(|(i, line)| {
+            let inline_centre = (!centred[i])
+                .then(|| line.strip_prefix(CENTER_OPEN)?.strip_suffix(CENTER_CLOSE))
+                .flatten()
+                .filter(|inner| !inner.is_empty());
+            let mut parsed = parse_line(inline_centre.unwrap_or(line), default_role);
+            parsed.center = centred[i] || inline_centre.is_some();
+            parsed
         })
         .collect()
+}
+
+fn parse_line(line: &str, default_role: Role) -> Line {
+    if let Some(rest) = line.strip_prefix("## ") {
+        Line {
+            kind: Kind::Heading2,
+            cells: inline(rest, Role::Heading, Style::Bold),
+            center: false,
+        }
+    } else if let Some(rest) = line.strip_prefix("# ") {
+        Line {
+            kind: Kind::Heading1,
+            cells: inline(rest, Role::Heading, Style::Bold),
+            center: false,
+        }
+    } else {
+        Line {
+            kind: Kind::Body,
+            cells: inline(line, default_role, Style::Regular),
+            center: false,
+        }
+    }
 }
 
 /// Literal text in one style and role, with no markup interpretation.
@@ -141,14 +182,14 @@ fn is_space_after(tokens: &[Token], i: usize) -> bool {
     }
 }
 
+/// The colour names authors can use: the panel's inks except white.
 fn role_named(name: &str) -> Option<Role> {
     Some(match name {
-        "foreground" => Role::Foreground,
-        "heading" => Role::Heading,
-        "accent" => Role::Accent,
-        "success" => Role::Success,
-        "warning" => Role::Warning,
-        "important" => Role::Important,
+        "black" => Role::Foreground,
+        "red" => Role::Red,
+        "yellow" => Role::Yellow,
+        "blue" => Role::Blue,
+        "green" => Role::Green,
         _ => return None,
     })
 }
@@ -281,15 +322,21 @@ mod tests {
         assert_eq!(body("**a*"), "<Regular,Foreground>**a*");
         assert_eq!(body("****x****"), "<Regular,Foreground>****x****");
         assert_eq!(body("*a **b* c**"), "<Italic,Foreground>a **b<Regular,Foreground> c**");
-        assert_eq!(body("[accent]x"), "<Regular,Foreground>[accent]x");
+        assert_eq!(body("[blue]x"), "<Regular,Foreground>[blue]x");
         assert_eq!(body("[1] [/x"), "<Regular,Foreground>[1] [/x");
     }
 
     #[test]
     fn colours() {
-        assert_eq!(body("[accent]a[/accent]b"), "<Regular,Accent>a<Regular,Foreground>b");
+        assert_eq!(body("[blue]a[/blue]b"), "<Regular,Blue>a<Regular,Foreground>b");
         assert_eq!(body("[nope]a[/nope]"), "<Regular,Foreground>a");
-        assert_eq!(body("[important]*a*[/important]"), "<Italic,Important>a");
+        assert_eq!(body("[red]*a*[/red]"), "<Italic,Red>a");
+        assert_eq!(
+            body("[yellow]a[/yellow][green]b[/green]"),
+            "<Regular,Yellow>a<Regular,Green>b"
+        );
+        assert_eq!(body("[black]a[/black]"), "<Regular,Foreground>a");
+        // The former role names are no colours any more.
     }
 
     #[test]
@@ -304,5 +351,44 @@ mod tests {
         assert_eq!(render(&lines[1].cells), "<Bold,Heading>Small");
         assert!(lines[3].cells.is_empty());
         assert_eq!(render(&lines[4].cells), "<Regular,Foreground>#nospace");
+    }
+
+    fn centred(text: &str) -> Vec<(String, Kind, bool)> {
+        parse(text, Role::Foreground)
+            .into_iter()
+            .map(|l| (l.cells.iter().map(|c| c.c).collect(), l.kind, l.center))
+            .collect()
+    }
+
+    #[test]
+    fn center_blocks_and_single_lines() {
+        let lines = centred("[center]\r\n# Opening\nFriday\n[/center]\nleft\n[center]**One**[/center]");
+        assert_eq!(
+            lines,
+            [
+                ("Opening".into(), Kind::Heading1, true),
+                ("Friday".into(), Kind::Body, true),
+                ("left".into(), Kind::Body, false),
+                ("One".into(), Kind::Body, true),
+            ]
+        );
+    }
+
+    #[test]
+    fn unpaired_or_nested_center_markers_stay_literal() {
+        let lines = centred("[/center]\n[center]\na\n[center]\nb\n[/center]\n[center]");
+        assert_eq!(
+            lines,
+            [
+                ("[/center]".into(), Kind::Body, false),
+                ("a".into(), Kind::Body, true),
+                ("[center]".into(), Kind::Body, true),
+                ("b".into(), Kind::Body, true),
+                ("[center]".into(), Kind::Body, false),
+            ]
+        );
+        // Inside a line the tag is no colour: removed, text inherits.
+        assert_eq!(centred("x [center]y[/center] z"), [("x y z".into(), Kind::Body, false)]);
+        assert_eq!(centred("[center][/center]"), [(String::new(), Kind::Body, false)]);
     }
 }

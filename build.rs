@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! Hash the font strikes and convert the optional private logo into a 1-bit bitmap.
 //!
-//! The logo comes from `branding/company-logo.png` (ignored by Git) or the path in `HOPAGANDA_LOGO`. It is scaled
-//! down to fit 256 × 64 px with integer box filtering, composited on white and thresholded at half luminance. With no
-//! file the build is unbranded.
+//! The logo comes from `branding/company-logo.png` (ignored by Git) or the path in `HOPAGANDA_LOGO`. It is composited
+//! on white, thresholded at half luminance and centred in a white 256 × 64 px box, so every logo takes the same slot.
+//! A logo that fits is never scaled; only a larger one is reduced with integer box filtering. With no file the build is
+//! unbranded.
 
 use std::{env, fs, io::BufReader, path::PathBuf};
 
@@ -33,7 +34,12 @@ fn main() -> Result<(), String> {
 
     let logo_path =
         env::var_os("HOPAGANDA_LOGO").map_or_else(|| PathBuf::from("branding/company-logo.png"), PathBuf::from);
-    println!("cargo:rerun-if-changed={}", logo_path.display());
+    // Cargo treats a missing watched path as changed, which would rebuild every dependant on every build. Watch the
+    // logo when it exists, else the nearest existing folder that would receive it.
+    let watched = logo_path.ancestors().find(|p| !p.as_os_str().is_empty() && p.exists());
+    if let Some(watched) = watched {
+        println!("cargo:rerun-if-changed={}", watched.display());
+    }
     let logo = if logo_path.exists() {
         Some(convert_logo(&logo_path)?)
     } else {
@@ -92,7 +98,9 @@ fn convert_logo(path: &PathBuf) -> Result<(u16, u16, Vec<u8>), String> {
     } else {
         ((w * BOX_HEIGHT / h).max(1), BOX_HEIGHT)
     };
-    let mut bits = vec![0u8; (tw * th).div_ceil(8) as usize];
+    // White padding around the logo, centred in the box.
+    let (left, top) = ((BOX_WIDTH - tw) / 2, (BOX_HEIGHT - th) / 2);
+    let mut bits = vec![0u8; (BOX_WIDTH * BOX_HEIGHT).div_ceil(8) as usize];
     for ty in 0..th {
         for tx in 0..tw {
             let (x0, x1) = (tx * w / tw, ((tx + 1) * w / tw).max(tx * w / tw + 1));
@@ -105,10 +113,10 @@ fn convert_logo(path: &PathBuf) -> Result<(u16, u16, Vec<u8>), String> {
             }
             let count = u64::from((x1 - x0) * (y1 - y0));
             if sum < 128 * count {
-                let bit = (ty * tw + tx) as usize;
+                let bit = ((top + ty) * BOX_WIDTH + left + tx) as usize;
                 bits[bit / 8] |= 0x80 >> (bit % 8);
             }
         }
     }
-    Ok((tw as u16, th as u16, bits))
+    Ok((BOX_WIDTH as u16, BOX_HEIGHT as u16, bits))
 }

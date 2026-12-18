@@ -12,10 +12,11 @@ pub(crate) fn ink(format: Format, role: Role) -> u8 {
         (Format::Mono, _) => index::MONO_BLACK,
         (Format::Gray, _) => index::GRAY_BLACK,
         (Format::Color6, Role::Foreground | Role::Heading) => index::COLOR_BLACK,
-        (Format::Color6, Role::Accent) => index::COLOR_BLUE,
-        (Format::Color6, Role::Success) => index::COLOR_GREEN,
-        // Yellow on white is too faint for text, so warnings share red with important.
-        (Format::Color6, Role::Warning | Role::Important) => index::COLOR_RED,
+        (Format::Color6, Role::Label | Role::Blue) => index::COLOR_BLUE,
+        (Format::Color6, Role::Red) => index::COLOR_RED,
+        // Faint on white: authors choose it knowingly, best for large bold text.
+        (Format::Color6, Role::Yellow) => index::COLOR_YELLOW,
+        (Format::Color6, Role::Green) => index::COLOR_GREEN,
     }
 }
 

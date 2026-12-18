@@ -92,7 +92,11 @@ fn warn_truncated(block: &Block, field: Field, warnings: &mut Vec<Warning>) {
 }
 
 fn one_line(cells: Vec<Cell>, kind: Kind) -> [Line; 1] {
-    [Line { kind, cells }]
+    [Line {
+        kind,
+        cells,
+        center: false,
+    }]
 }
 
 /// A literal heading: the largest size that fits one row, else word-wrapped at the smaller size within `max_rows`.
@@ -104,7 +108,12 @@ fn heading_block(text: &str, width: i32, max_rows: i32) -> Result<Block, RenderE
     for size in HEADING_SIZES {
         if text::text_width(size, cells.len())? <= width {
             return Ok(Block {
-                rows: alloc::vec![Row { cells, size, gap: 0 }],
+                rows: alloc::vec![Row {
+                    cells,
+                    size,
+                    gap: 0,
+                    center: false,
+                }],
                 truncated: false,
             });
         }
@@ -326,7 +335,7 @@ fn credentials(
             (Field::PasswordLabel, Field::Passphrase),
         ];
         for ((label, value), (label_field, value_field)) in labels.iter().zip(values).zip(names) {
-            let label_cells = markup::literal(label, Role::Accent, Style::Regular);
+            let label_cells = markup::literal(label, Role::Label, Style::Regular);
             if !label_cells.is_empty() {
                 let label_block = text::flow(&one_line(label_cells, Kind::Body), &label_sizes, width, i32::MAX)?;
                 for (i, mut row) in label_block.rows.into_iter().enumerate() {
@@ -342,6 +351,7 @@ fn credentials(
                     cells,
                     size,
                     gap: if i == 0 { gap } else { 0 },
+                    center: false,
                 });
                 fields.push(value_field);
             }
@@ -572,15 +582,18 @@ fn information(
             lines.push(Line {
                 kind: Kind::Body,
                 cells: Vec::new(),
+                center: false,
             });
         }
         lines.push(Line {
             kind: Kind::Body,
-            cells: markup::literal(label, Role::Accent, Style::Bold),
+            cells: markup::literal(label, Role::Label, Style::Bold),
+            center: false,
         });
         lines.push(Line {
             kind: Kind::Body,
             cells: markup::literal(value, Role::Foreground, Style::Regular),
+            center: false,
         });
     }
     let sizes = Sizes {

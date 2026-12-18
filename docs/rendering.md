@@ -34,9 +34,11 @@ Starting sizes in pixels are 56 and 40 for headings, 32 for body and 24 for smal
 | `# Heading` and `## Heading` at line start | Large and small heading |
 | `*text*`, `**text**`, `***text***` | Italic, bold, both |
 | Newline and empty line | Line break and paragraph break |
-| `[accent]text[/accent]` | Named colour resolved by the template |
+| `[red]text[/red]` | Colour: `black`, `red`, `yellow`, `blue` or `green` |
+| `[center]` and `[/center]` alone on their lines | Centre the lines between them, headings included |
+| `[center]text[/center]` around a whole line | Centre that line |
 
-Proposed roles include foreground, background, heading, accent, success, warning and important. Map to a limited six-colour palette or monochrome emphasis. Preserve contrast, especially for QR and passwords. No inverted theme initially. Unmatched delimiters remain literal. Unknown colours inherit the default. Never parse markup in credential or QR fields. Wrap general text on words, truncate the last available line with an ellipsis where possible and return a warning. A changed transmission timestamp alone must never alter pixels.
+Authors name the panel's ink colours directly. Templates keep their own roles for headings and labels. Map to a limited six-colour palette or monochrome emphasis. Preserve contrast, especially for QR and passwords. No inverted theme initially. Unmatched delimiters remain literal, as do nested or unpaired centring markers. Unknown colours inherit the default. Never parse markup in credential or QR fields. Wrap general text on words, truncate the last available line with an ellipsis where possible and return a warning. A changed transmission timestamp alone must never alter pixels.
 
 ## Branding and evolution
 
@@ -65,15 +67,21 @@ These choices fill gaps in the design above. Each is local to the renderer unles
   **Coordinate** their wire assignment and byte limits with the protocol owner.
 - **Wi-Fi validation.** SSID 1–32 bytes. Passphrase 8–63 bytes, or exactly 64 hex digits. Every credential
   character must have a bold glyph, otherwise the layout is rejected. Control characters and U+00A0 are rejected.
+- **Centring.** `[center]`/`[/center]` marker lines centre the rows between them; a line wrapped in the pair is
+  centred alone. Other text stays left-aligned.
 - **Markup scope.** PlainText, Announcement body and TextQr body use markup. Titles, headings, labels, footers,
   Information pairs, credentials and QR text are literal.
-- **Colour.** Foreground and heading black, accent blue, success green, warning and important red. Yellow is not used
-  for text. Mono and gray draw every text role black. QR codes, logos and credentials are always black on white.
+- **Colour.** Markup names the inks: `black`, `red`, `yellow`, `blue`, `green`. White is the background only. Yellow
+  on white is faint, so keep it for large bold text. Template text is black, labels blue. Mono and gray draw all
+  text black. QR codes, logos and credentials are always black on white. `LAYOUT_REVISION` 4.
 - **Rotation.** Clockwise: at 90° the logical top-left lands at the physical top-right.
 - **QR.** Medium error correction, raised if the version allows. Largest whole module within the budget, at least
   3 px, otherwise the layout is rejected.
-- **Logo.** Downscaled to fit 256 × 64 by integer box filtering, composited on white, thresholded at half luminance.
-  `HOPAGANDA_LOGO` can point at another file. A malformed runtime bitmap is ignored.
+- **Logo.** Composited on white, thresholded at half luminance and centred in a white 256 × 64 box. A logo that fits
+  is never scaled; a larger one is reduced by integer box filtering first.
+  `HOPAGANDA_LOGO` can point at another file. A malformed runtime bitmap is ignored. The build watches the logo, or
+  its folder while the file is missing. If the folder did not exist either, run `cargo clean -p hopaganda-render` once
+  after adding the first logo.
 - **Identity.** `identity()` hashes renderer version, `LAYOUT_REVISION`, font strikes, profile, template and every
   visible field. The logo counts only when the document draws it. Revisions and timestamps are not inputs.
 - **Warnings.** At most 32 per render, deduplicated, ending in `More` when capped. Errors never carry credential

@@ -188,11 +188,11 @@ dependencies = [
 
 [[package]]
 name = "hopaganda-proto"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "hopaganda-render"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "hopaganda-proto",
  "miniz_oxide 0.9.1",

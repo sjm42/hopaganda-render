@@ -72,7 +72,7 @@ const INFORMATION: &[(&str, &str)] = &[
 ];
 
 const MARKUP: &str = "# Weekly notice\n## Building B\nThe *lift* is **out of service** until ***Friday***.\n\
-    Use [accent]stairs C[/accent] or [important]call 100[/important].\n\nUnmatched *stars and [unknown]tags stay literal.";
+    Use [blue]stairs C[/blue] or [red]call 100[/red].\n\nUnmatched *stars and [unknown]tags stay literal.";
 
 const SCRIPTS: &str = "Hyvää päivää! Välkommen, Åsa.\nĄžuolas, Ēriks, Šarūnas, Õie\nΚαλημέρα κόσμε\nДобро пожаловать\n\
     20 °C · 12,50 € · £5 · ¥100 · № 7";
@@ -199,7 +199,7 @@ pub fn all() -> Vec<Fixture> {
         "announcement",
         Document::Announcement {
             title: "Fire drill on Thursday",
-            body: "Leave by the **nearest exit** when the alarm sounds.\nMeet at the [accent]north car park[/accent].",
+            body: "Leave by the **nearest exit** when the alarm sounds.\nMeet at the [blue]north car park[/blue].",
             footer: Some("Facilities team · ext. 100"),
         },
         landscape,
