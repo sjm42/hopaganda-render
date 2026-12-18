@@ -50,7 +50,7 @@ Start with compiled templates. A future relay may cache versioned declarative la
 
 Compare Linux and S3 pixel hashes for plain text, markup, rotated corner labels, monochrome and palette strips, an absent logo and a synthetic logo. Change font or configuration and check invalidation. Test a long guest password, escaping, non-ASCII, whitespace and unsupported characters. Decode QR codes independently from the final packed pixels and compare the recovered credentials byte for byte. Test real Android and iOS scans separately. Report peak memory, render time, compressed size and revision. No reference hashes have been measured yet.
 
-## Implementation decisions (unreleased 0.1.0)
+## Implementation decisions
 
 These choices fill gaps in the design above. Each is local to the renderer unless marked **coordinate**.
 

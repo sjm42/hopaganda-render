@@ -6,10 +6,10 @@ One Rust renderer for a Linux preview and the physical sign. Given the same docu
 build, both targets produce identical packed pixels. The relay sends those pixels to the sign. Politburo can convert
 them to a preview PNG.
 
-**Unreleased 0.2.0, used by the relay firmware on hardware.** Implements the [shared packed framebuffer](https://github.com/sjm42/hopaganda-proto/blob/master/docs/rendering.md)
+**1.0.0, used by the relay firmware on hardware.** Implements the [shared packed framebuffer](https://github.com/sjm42/hopaganda-proto/blob/master/docs/rendering.md)
 (formats 1–3, fingerprint, bounded zlib), templates 1–5 plus a local test pattern, author markup, all four rotations,
 locally generated QR codes, the optional build-time logo and render identities. The first target is the
-800 × 480 E1002 guest Wi-Fi sign. The small relay OLED uses its own text-only diagnostic view.
+800 × 480 E1002 guest Wi-Fi sign.
 
 ```rust
 use hopaganda_render::{Branding, Document, Profile, Rotation, Wifi, identity, render};

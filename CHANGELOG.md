@@ -1,8 +1,10 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 1.0.0 (2026-12-19)
 
-- Version aligned with the 0.2.0 milestone; used by the relay to render content for displays.
+The first release of the standalone system: relay, displays and no central service. Developed as 0.2.0.
+
+- Used by the relay to render content for displays.
 - `Document::with_operation` replaces `from_operation` and covers templates 2–5 from the wire.
 - `[center]` markup: marker lines centre the lines between them, or wrap one line to centre it. `LAYOUT_REVISION` 3.
 - Markup colours are named after the panel inks: `[black]`, `[red]`, `[yellow]`, `[blue]`, `[green]`. Yellow is
