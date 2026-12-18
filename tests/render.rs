@@ -13,6 +13,10 @@ const GUEST: Wifi<'static> = Wifi {
     password_label: None,
     scan_instruction: None,
     show_logo: true,
+    heading_color: None,
+    label_color: None,
+    scan_color: None,
+    heading_align: None,
 };
 
 fn landscape() -> Profile {

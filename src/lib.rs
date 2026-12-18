@@ -32,11 +32,12 @@ mod assets {
 pub use canvas::{Profile, Rotation};
 pub use frame::{Format, Frame, FrameError};
 pub use identity::identity;
+pub use text::Align;
 
 /// Crate version, part of every render identity.
 pub const RENDERER_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Bump whenever a layout change can alter pixels without a crate version change.
-pub const LAYOUT_REVISION: u16 = 4;
+pub const LAYOUT_REVISION: u16 = 5;
 /// Smallest supported logical width or height.
 pub const MIN_LOGICAL_DIMENSION: u16 = 200;
 
@@ -137,6 +138,34 @@ pub struct Wifi<'a> {
     pub password_label: Option<&'a str>,
     pub scan_instruction: Option<&'a str>,
     pub show_logo: bool,
+    /// `None` keeps the template colour: black heading, blue labels, black scan instruction.
+    pub heading_color: Option<Ink>,
+    pub label_color: Option<Ink>,
+    pub scan_color: Option<Ink>,
+    /// `None` keeps the heading left-aligned, under the logo when there is one.
+    pub heading_align: Option<Align>,
+}
+
+/// A text colour a template field can choose, named after the panel inks. Mono and gray draw it black.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+pub enum Ink {
+    Black,
+    Red,
+    Yellow,
+    Blue,
+    Green,
+}
+
+impl Ink {
+    pub(crate) fn role(self) -> Role {
+        match self {
+            Self::Black => Role::Foreground,
+            Self::Red => Role::Red,
+            Self::Yellow => Role::Yellow,
+            Self::Blue => Role::Blue,
+            Self::Green => Role::Green,
+        }
+    }
 }
 
 impl<'a> Wifi<'a> {
@@ -149,7 +178,17 @@ impl<'a> Wifi<'a> {
             password_label: None,
             scan_instruction: None,
             show_logo: true,
+            heading_color: None,
+            label_color: None,
+            scan_color: None,
+            heading_align: None,
         }
+    }
+
+    /// Wire template revision: 2 when any colour or the heading alignment is chosen.
+    pub fn revision(&self) -> u16 {
+        let colors = self.heading_color.is_some() || self.label_color.is_some() || self.scan_color.is_some();
+        if colors || self.heading_align.is_some() { 2 } else { 1 }
     }
 }
 
@@ -197,7 +236,7 @@ impl Document<'_> {
         Some(match self {
             Self::PlainText { .. } => (1, 1),
             Self::Announcement { .. } => (2, 1),
-            Self::Wifi(_) => (3, 1),
+            Self::Wifi(wifi) => (3, wifi.revision()),
             Self::TextQr { .. } => (4, 1),
             Self::Information { .. } => (5, 1),
             Self::Blank | Self::TestPattern => return None,
@@ -216,6 +255,28 @@ impl fmt::Debug for Document<'_> {
             Self::Information { pairs, .. } => write!(f, "Information({} pairs)", pairs.len()),
             Self::TestPattern => f.write_str("TestPattern"),
         }
+    }
+}
+
+#[cfg(feature = "proto")]
+fn ink(ink: hopaganda_proto::Ink) -> Ink {
+    use hopaganda_proto::Ink as Wire;
+    match ink {
+        Wire::Black => Ink::Black,
+        Wire::Red => Ink::Red,
+        Wire::Yellow => Ink::Yellow,
+        Wire::Blue => Ink::Blue,
+        Wire::Green => Ink::Green,
+    }
+}
+
+#[cfg(feature = "proto")]
+fn align(align: hopaganda_proto::Align) -> Align {
+    use hopaganda_proto::Align as Wire;
+    match align {
+        Wire::Left => Align::Left,
+        Wire::Center => Align::Center,
+        Wire::Right => Align::Right,
     }
 }
 
@@ -245,6 +306,10 @@ impl Document<'_> {
                 password_label: w.password_label.as_deref(),
                 scan_instruction: w.scan_instruction.as_deref(),
                 show_logo: w.show_logo,
+                heading_color: w.heading_color.map(ink),
+                label_color: w.label_color.map(ink),
+                scan_color: w.scan_color.map(ink),
+                heading_align: w.heading_align.map(align),
             }))),
             Operation::TextQr(t) => f(Some(Document::TextQr {
                 body: &t.body,

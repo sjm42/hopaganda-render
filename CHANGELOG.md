@@ -7,7 +7,14 @@
 - `[center]` markup: marker lines centre the lines between them, or wrap one line to centre it. `LAYOUT_REVISION` 3.
 - Markup colours are named after the panel inks: `[black]`, `[red]`, `[yellow]`, `[blue]`, `[green]`. Yellow is
   faint on white. `LAYOUT_REVISION` 4.
-- The logo is centred unscaled in a white 256 × 64 px box; only a larger logo is reduced.
+- The logo is placed unscaled in a white 256 × 64 px box, flush left and centred vertically; only a larger logo is
+  reduced.
+- Guest Wi-Fi: the logo sits in the top-left corner and the heading is left-aligned below it; labels are bold.
+  `Wifi` takes optional `heading_color`, `label_color` and `scan_color` (`Ink`), wire template revision 2.
+  `LAYOUT_REVISION` 5; the Wi-Fi reference fingerprints changed, others did not, and a `wifi-colors` fixture is new.
+- Guest Wi-Fi heading alignment: `Wifi::heading_align` (`Align`: left, center, right; `None` is left), also wire
+  template revision 2. Text alignment gains `Right`. New `wifi-center` and `wifi-right` fixtures; existing pixels are
+  unchanged.
 - The build script no longer watches a missing logo file, which rebuilt the renderer and every firmware on each build.
 
 ## 0.1.0

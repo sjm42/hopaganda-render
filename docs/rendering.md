@@ -12,8 +12,8 @@ The first rich layout displays one visible WPA/WPA2 Personal network. Include bo
 
 | Region | Landscape starting layout |
 |---|---|
-| Header | Optional embedded company mark, then heading, default “Welcome!” |
-| Left column | Configurable “Guest Wi-Fi” and “Password” labels with literal values |
+| Header | Optional embedded company mark in the top-left corner, the heading (default “Welcome!”) below it, left-aligned unless the Wifi chooses centre or right |
+| Left column | Configurable bold “Guest Wi-Fi” and “Password” labels with literal values |
 | Right column | Black QR on white with an approximately 300 px square budget |
 | Instruction | Configurable “Scan to connect” below the code |
 
@@ -63,7 +63,9 @@ These choices fill gaps in the design above. Each is local to the renderer unles
 - **Hinting.** Strikes come from the fonts' TrueType instructions run in monochrome mode, so stems are whole pixels
   and even. Unhinted regular strikes looked ragged on the panel.
 - **Inputs.** `Document` is the renderer's typed input. Only PlainText and Blank map from `hopaganda-proto` today;
-  Announcement, Wifi, TextQr and Information use the field order proposed in the protocol, at template revision 1.
+  Announcement, Wifi, TextQr and Information use the field order proposed in the protocol, at template revision 1;
+  Wifi revision 2 adds optional heading, label and scan instruction colours and a heading alignment (left, centre or
+  right, across the full width under the logo).
   **Coordinate** their wire assignment and byte limits with the protocol owner.
 - **Wi-Fi validation.** SSID 1–32 bytes. Passphrase 8–63 bytes, or exactly 64 hex digits. Every credential
   character must have a bold glyph, otherwise the layout is rejected. Control characters and U+00A0 are rejected.
@@ -72,13 +74,14 @@ These choices fill gaps in the design above. Each is local to the renderer unles
 - **Markup scope.** PlainText, Announcement body and TextQr body use markup. Titles, headings, labels, footers,
   Information pairs, credentials and QR text are literal.
 - **Colour.** Markup names the inks: `black`, `red`, `yellow`, `blue`, `green`. White is the background only. Yellow
-  on white is faint, so keep it for large bold text. Template text is black, labels blue. Mono and gray draw all
-  text black. QR codes, logos and credentials are always black on white. `LAYOUT_REVISION` 4.
+  on white is faint, so keep it for large bold text. Template text is black, labels blue. The Guest Wi-Fi template
+  can choose any ink for its heading, labels and scan instruction. Mono and gray draw all text black. QR codes,
+  logos and credentials are always black on white. `LAYOUT_REVISION` 5.
 - **Rotation.** Clockwise: at 90° the logical top-left lands at the physical top-right.
 - **QR.** Medium error correction, raised if the version allows. Largest whole module within the budget, at least
   3 px, otherwise the layout is rejected.
-- **Logo.** Composited on white, thresholded at half luminance and centred in a white 256 × 64 box. A logo that fits
-  is never scaled; a larger one is reduced by integer box filtering first.
+- **Logo.** Composited on white, thresholded at half luminance and placed flush left, vertically centred, in a white
+  256 × 64 box. A logo that fits is never scaled; a larger one is reduced by integer box filtering first.
   `HOPAGANDA_LOGO` can point at another file. A malformed runtime bitmap is ignored. The build watches the logo, or
   its folder while the file is missing. If the folder did not exist either, run `cargo clean -p hopaganda-render` once
   after adding the first logo.

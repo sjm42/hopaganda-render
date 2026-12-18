@@ -10,10 +10,12 @@ use crate::{
     markup::{Cell, Kind, Line},
 };
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum Align {
+/// How text sits in its width. Templates choose it for the Wi-Fi heading.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+pub enum Align {
     Left,
     Center,
+    Right,
 }
 
 /// One laid-out row.
@@ -192,8 +194,10 @@ pub(crate) fn draw(
         let strike = metrics(row.size)?;
         let row_width = text_width(row.size, row.cells.len())?;
         let left = match align {
-            Align::Left if !row.center => x,
-            _ => x + (width - row_width).max(0) / 2,
+            _ if row.center => x + (width - row_width).max(0) / 2,
+            Align::Left => x,
+            Align::Center => x + (width - row_width).max(0) / 2,
+            Align::Right => x + (width - row_width).max(0),
         };
         let baseline = top + i32::from(strike.ascent);
         for (i, cell) in row.cells.iter().enumerate() {

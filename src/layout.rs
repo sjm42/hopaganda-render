@@ -4,7 +4,7 @@
 use alloc::{format, vec::Vec};
 
 use crate::{
-    Bitmap, Document, Field, RenderError, Role, Style, Warning, Wifi,
+    Bitmap, Document, Field, Ink, RenderError, Role, Style, Warning, Wifi,
     canvas::Canvas,
     font::Strike,
     frame::Format,
@@ -100,8 +100,8 @@ fn one_line(cells: Vec<Cell>, kind: Kind) -> [Line; 1] {
 }
 
 /// A literal heading: the largest size that fits one row, else word-wrapped at the smaller size within `max_rows`.
-fn heading_block(text: &str, width: i32, max_rows: i32) -> Result<Block, RenderError> {
-    let cells = markup::literal(text, Role::Heading, Style::Bold);
+fn heading_block(text: &str, role: Role, width: i32, max_rows: i32) -> Result<Block, RenderError> {
+    let cells = markup::literal(text, role, Style::Bold);
     if cells.is_empty() {
         return Ok(Block::default());
     }
@@ -134,12 +134,17 @@ fn heading_block(text: &str, width: i32, max_rows: i32) -> Result<Block, RenderE
 
 /// Small literal text such as a footer or instruction, at most `max_rows` rows.
 fn small_block(text: &str, size: u16, width: i32, max_rows: i32) -> Result<Block, RenderError> {
+    small_block_in(text, Role::Foreground, size, width, max_rows)
+}
+
+/// `small_block` in another colour.
+fn small_block_in(text: &str, role: Role, size: u16, width: i32, max_rows: i32) -> Result<Block, RenderError> {
     let sizes = Sizes {
         heading1: size,
         heading2: size,
         body: size,
     };
-    let cells = markup::literal(text, Role::Foreground, Style::Regular);
+    let cells = markup::literal(text, role, Style::Regular);
     if cells.is_empty() {
         return Ok(Block::default());
     }
@@ -156,49 +161,41 @@ fn draw_logo(canvas: &mut Canvas, logo: Bitmap<'_>, x: i32, y: i32) {
     canvas.blit_bits(x, y, logo.width, logo.height, logo.bits, black);
 }
 
-/// Optional logo and heading, centred. Side by side when both fit, otherwise stacked.
+/// Optional logo and heading: the logo in the top-left corner, always at the same place, and the heading below it, or
+/// at the top without a logo, aligned in the full width.
 struct Header<'a> {
     logo: Option<(Bitmap<'a>, i32, i32)>,
     block: Block,
+    align: Align,
     x: i32,
     y: i32,
     width: i32,
-    align: Align,
     bottom: i32,
 }
 
 impl<'a> Header<'a> {
-    fn plan(area: &Area, heading: &str, logo: Option<Bitmap<'a>>) -> Result<Self, RenderError> {
+    fn plan(
+        area: &Area,
+        heading: &str,
+        role: Role,
+        align: Align,
+        logo: Option<Bitmap<'a>>,
+    ) -> Result<Self, RenderError> {
         let logo = logo.filter(|l| i32::from(l.width) <= area.width);
-        let (logo_w, logo_h) = logo.map_or((0, 0), |l| (i32::from(l.width), i32::from(l.height)));
-        let side_width = area.width - logo_w - if logo.is_some() { GAP } else { 0 };
-        let side = heading_block(heading, side_width, 2)?;
-        if logo.is_none() || (side.rows.len() == 1 && !side.truncated) {
-            let text_w = side.widest()?;
-            let text_h = side.height()?;
-            let gap = if logo.is_some() && text_w > 0 { GAP } else { 0 };
-            let row_h = logo_h.max(text_h);
-            let left = area.x + (area.width - (logo_w + gap + text_w)).max(0) / 2;
-            return Ok(Self {
-                logo: logo.map(|l| (l, left, area.y + (row_h - logo_h) / 2)),
-                x: if text_w > 0 { left + logo_w + gap } else { area.x },
-                y: area.y + (row_h - text_h) / 2,
-                width: if text_w > 0 { text_w } else { area.width },
-                align: if text_w > 0 { Align::Left } else { Align::Center },
-                block: side,
-                bottom: area.y + row_h,
-            });
-        }
-        let block = heading_block(heading, area.width, 2)?;
-        let text_y = area.y + logo_h + GAP / 2;
+        let block = heading_block(heading, role, area.width, 2)?;
+        let text_y = match (logo, block.rows.is_empty()) {
+            (Some(logo), false) => area.y + i32::from(logo.height) + GAP / 2,
+            (Some(logo), true) => area.y + i32::from(logo.height),
+            (None, _) => area.y,
+        };
         Ok(Self {
-            logo: logo.map(|l| (l, area.x + (area.width - logo_w) / 2, area.y)),
+            logo: logo.map(|l| (l, area.x, area.y)),
             x: area.x,
             y: text_y,
             width: area.width,
-            align: Align::Center,
             bottom: text_y + block.height()?,
             block,
+            align,
         })
     }
 
@@ -247,7 +244,7 @@ fn announcement(
     warnings: &mut Vec<Warning>,
 ) -> Result<(), RenderError> {
     let area = Area::inner(canvas);
-    let title_block = heading_block(title, area.width, 2)?;
+    let title_block = heading_block(title, Role::Heading, area.width, 2)?;
     warn_truncated(&title_block, Field::Title, warnings);
     let mut y = text::draw(
         canvas,
@@ -319,6 +316,7 @@ fn credentials(
     values: [&str; 2],
     width: i32,
     max_height: i32,
+    label_role: Role,
 ) -> Result<(Block, Vec<Field>), RenderError> {
     let label_sizes = Sizes {
         heading1: LABEL_SIZE,
@@ -335,7 +333,7 @@ fn credentials(
             (Field::PasswordLabel, Field::Passphrase),
         ];
         for ((label, value), (label_field, value_field)) in labels.iter().zip(values).zip(names) {
-            let label_cells = markup::literal(label, Role::Label, Style::Regular);
+            let label_cells = markup::literal(label, label_role, Style::Bold);
             if !label_cells.is_empty() {
                 let label_block = text::flow(&one_line(label_cells, Kind::Body), &label_sizes, width, i32::MAX)?;
                 for (i, mut row) in label_block.rows.into_iter().enumerate() {
@@ -369,10 +367,10 @@ fn qr_group(
     payload: &str,
     width: i32,
     max_height: i32,
-    instruction: Option<&str>,
+    instruction: Option<(&str, Role)>,
 ) -> Result<(Code, Block, i32), RenderError> {
     let block = match instruction {
-        Some(text) => small_block(text, SMALL_SIZE, width, 2)?,
+        Some((text, role)) => small_block_in(text, role, SMALL_SIZE, width, 2)?,
         None => Block::default(),
     };
     let text_h = block.height()?;
@@ -428,6 +426,11 @@ fn draw_credentials(
     Ok(())
 }
 
+/// A chosen ink as a text role, else the template's default role.
+fn ink_role(ink: Option<Ink>, default: Role) -> Role {
+    ink.map_or(default, Ink::role)
+}
+
 fn wifi(
     canvas: &mut Canvas,
     wifi: &Wifi<'_>,
@@ -449,12 +452,14 @@ fn wifi(
     ];
     let values = [wifi.ssid, wifi.passphrase];
     let instruction = wifi.scan_instruction.unwrap_or(DEFAULT_SCAN_INSTRUCTION);
-    let instruction = (!instruction.is_empty()).then_some(instruction);
+    let instruction = (!instruction.is_empty()).then_some((instruction, ink_role(wifi.scan_color, Role::Foreground)));
+    let label_role = ink_role(wifi.label_color, Role::Label);
 
     // Everything is measured before the first pixel is drawn, so a rejection leaves nothing half-done.
     let area = Area::inner(canvas);
     let heading = wifi.heading.unwrap_or(DEFAULT_HEADING);
-    let header = Header::plan(&area, heading, logo)?;
+    let align = wifi.heading_align.unwrap_or(Align::Left);
+    let header = Header::plan(&area, heading, ink_role(wifi.heading_color, Role::Heading), align, logo)?;
     let body = area.below(if header.bottom > area.y {
         header.bottom + GAP
     } else {
@@ -465,7 +470,7 @@ fn wifi(
         let left_w = body.width - QR_BUDGET - COLUMN_GAP;
         let right_x = body.x + body.width - QR_BUDGET;
         let (code, instruction_block, qr_h) = qr_group(&payload, QR_BUDGET, body.height, instruction)?;
-        let (block, fields) = credentials(labels, values, left_w, body.height)?;
+        let (block, fields) = credentials(labels, values, left_w, body.height, label_role)?;
         header.draw(canvas, warnings)?;
         let cred_h = block.height()?;
         draw_qr_group(
@@ -488,7 +493,7 @@ fn wifi(
     } else {
         let (code, instruction_block, qr_h) = qr_group(&payload, body.width, body.height, instruction)?;
         let cred_max = body.height - qr_h - GAP;
-        let (block, fields) = credentials(labels, values, body.width, cred_max)?;
+        let (block, fields) = credentials(labels, values, body.width, cred_max, label_role)?;
         header.draw(canvas, warnings)?;
         let cred_h = block.height()?;
         let spare = (body.height - qr_h - GAP - cred_h).max(0);
@@ -561,7 +566,7 @@ fn information(
     warnings: &mut Vec<Warning>,
 ) -> Result<(), RenderError> {
     let area = Area::inner(canvas);
-    let title_block = heading_block(title, area.width, 2)?;
+    let title_block = heading_block(title, Role::Heading, area.width, 2)?;
     warn_truncated(&title_block, Field::Title, warnings);
     let mut y = text::draw(
         canvas,
@@ -712,7 +717,7 @@ mod tests {
     fn credentials_are_complete_and_shrink_together() {
         let ssid = r#"Café;Guest,"A":B\C"#;
         let pass = " Long; guest:pass, with \"quotes\" \\ and  spaces -- 0123456789ab ";
-        let (block, fields) = credentials(["Guest Wi-Fi", "Password"], [ssid, pass], 436, 349).unwrap();
+        let (block, fields) = credentials(["Guest Wi-Fi", "Password"], [ssid, pass], 436, 349, Role::Label).unwrap();
         assert_eq!(joined(&block, &fields, Field::Ssid), ssid);
         assert_eq!(joined(&block, &fields, Field::Passphrase), pass);
         let sizes: alloc::collections::BTreeSet<u16> = block
@@ -725,7 +730,7 @@ mod tests {
         assert_eq!(sizes.len(), 1);
         // Too little room even at the smallest size is an error, never a truncation.
         assert_eq!(
-            credentials(["a", "b"], [ssid, pass], 436, 100).unwrap_err(),
+            credentials(["a", "b"], [ssid, pass], 436, 100, Role::Label).unwrap_err(),
             RenderError::CredentialsDoNotFit
         );
     }
@@ -733,8 +738,8 @@ mod tests {
     #[test]
     fn credentials_shrink_before_failing() {
         let pass = "0123456789".repeat(6);
-        let (big, _) = credentials(["", ""], ["s", &pass], 436, 1000).unwrap();
-        let (small, _) = credentials(["", ""], ["s", &pass], 436, 120).unwrap();
+        let (big, _) = credentials(["", ""], ["s", &pass], 436, 1000, Role::Label).unwrap();
+        let (small, _) = credentials(["", ""], ["s", &pass], 436, 120, Role::Label).unwrap();
         assert_eq!(big.rows[0].size, 32);
         assert!(small.rows[0].size < 32);
     }
@@ -746,7 +751,7 @@ mod tests {
         assert_eq!(floor, 24);
         let mut fitted = 0;
         for height in (20..400).step_by(4) {
-            if let Ok((block, _)) = credentials(["Network", "Password"], ["s", &pass], 436, height) {
+            if let Ok((block, _)) = credentials(["Network", "Password"], ["s", &pass], 436, height, Role::Label) {
                 assert!(block.rows.iter().all(|row| row.size >= floor), "height {height}");
                 fitted += 1;
             }

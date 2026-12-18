@@ -72,6 +72,10 @@ pub fn identity(document: &Document<'_>, profile: &Profile, branding: &Branding<
             w.opt(wifi.password_label);
             w.opt(wifi.scan_instruction);
             w.tag(u8::from(wifi.show_logo));
+            for color in [wifi.heading_color, wifi.label_color, wifi.scan_color] {
+                w.tag(color.map_or(0xff, |ink| ink as u8));
+            }
+            w.tag(wifi.heading_align.map_or(0xff, |align| align as u8));
             uses_logo = wifi.show_logo;
         }
         Document::TextQr { body, qr_text } => {

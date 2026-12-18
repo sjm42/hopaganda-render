@@ -54,31 +54,31 @@ const EXPECTED: &[(&str, &str)] = &[
     ),
     (
         "wifi-unbranded",
-        "0783cd61e123e234c101d1261e635ced3e4490d4e9bbc451223932dca04fad58",
+        "5737b7ed54acb4c663c4873a69982496c1ae445ba0e74b2d047fbb44f08ef04f",
     ),
     (
         "wifi-logo",
-        "1bca8c7801c59e1b18e8b4f261b8c0a6bffe3e4d3942b295600c215943226872",
+        "caab9bf22608d57daf4721b2eef220e68cf3707908fb691b07272bbac102ef9a",
     ),
     (
         "wifi-logo-hidden",
-        "0783cd61e123e234c101d1261e635ced3e4490d4e9bbc451223932dca04fad58",
+        "5737b7ed54acb4c663c4873a69982496c1ae445ba0e74b2d047fbb44f08ef04f",
     ),
     (
         "wifi-portrait-logo",
-        "cd65d05d2257b3269b21dd8da1c98d562cb58de686805646a0597d907980bcdc",
+        "cbab86e549d4d6345cab41a62b4460a737c6109b216ab1c30ae7744675091bdf",
     ),
     (
         "wifi-long",
-        "fe12f05c2429ca204a28b6d3504ce85eb5b109755cda340542a3280b86cdb50f",
+        "f7bf2e479f3b76eeb392545477f6bd1a8022d18d96566f5cf1e4ecff8e22ca94",
     ),
     (
         "wifi-long-portrait",
-        "d8eb4cd5528e603000d618b9bcda6617df4b3ee91b413ec83b53298c406d5fbb",
+        "c7d7ed0cae68176d203bd67610ef57e2c2deb8b79a463a75eb996c6e0a6e731c",
     ),
     (
         "wifi-labels",
-        "53f3de7fa769e089c4f0e7bcbb7070ac25ad8797d8abf96efd756129cdd0e6fe",
+        "a5b12b7b3ab068a04c8911a2a2a2531ff17c3235975f38ff955a9b971f3fa328",
     ),
     (
         "announcement",
@@ -91,6 +91,18 @@ const EXPECTED: &[(&str, &str)] = &[
     (
         "information",
         "ef07df6355ce45dae0487b43754ee5763c571bc2f22db6b12fd9895e34e2a456",
+    ),
+    (
+        "wifi-colors",
+        "eba6613150fcad63c36e9592a91dc73f1aab5330bb01040b077d4b9971b98533",
+    ),
+    (
+        "wifi-center",
+        "f5d030e0d585d01ca6b5d6d58377aed8bbdd6f8463326d00905e27abf5548ef6",
+    ),
+    (
+        "wifi-right",
+        "be6e13dfea1a4197a2b234fc7c6b2f01d4c0939839cccbe110de47906e75269e",
     ),
 ];
 

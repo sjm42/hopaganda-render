@@ -2,7 +2,8 @@
 //! Hash the font strikes and convert the optional private logo into a 1-bit bitmap.
 //!
 //! The logo comes from `branding/company-logo.png` (ignored by Git) or the path in `HOPAGANDA_LOGO`. It is composited
-//! on white, thresholded at half luminance and centred in a white 256 × 64 px box, so every logo takes the same slot.
+//! on white, thresholded at half luminance and placed in a white 256 × 64 px box, so every logo takes the same slot:
+//! flush left, to line up with the heading below it, and centred vertically.
 //! A logo that fits is never scaled; only a larger one is reduced with integer box filtering. With no file the build is
 //! unbranded.
 
@@ -98,8 +99,8 @@ fn convert_logo(path: &PathBuf) -> Result<(u16, u16, Vec<u8>), String> {
     } else {
         ((w * BOX_HEIGHT / h).max(1), BOX_HEIGHT)
     };
-    // White padding around the logo, centred in the box.
-    let (left, top) = ((BOX_WIDTH - tw) / 2, (BOX_HEIGHT - th) / 2);
+    // White padding: flush left, centred vertically.
+    let (left, top) = (0, (BOX_HEIGHT - th) / 2);
     let mut bits = vec![0u8; (BOX_WIDTH * BOX_HEIGHT).div_ceil(8) as usize];
     for ty in 0..th {
         for tx in 0..tw {

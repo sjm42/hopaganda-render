@@ -4,7 +4,7 @@
 
 use alloc::vec::Vec;
 
-use crate::{Bitmap, Branding, Document, Profile, Rotation, Wifi, frame::Format};
+use crate::{Align, Bitmap, Branding, Document, Ink, Profile, Rotation, Wifi, frame::Format};
 
 pub struct Fixture {
     pub name: &'static str,
@@ -59,6 +59,10 @@ pub const GUEST: Wifi<'static> = Wifi {
     password_label: None,
     scan_instruction: None,
     show_logo: true,
+    heading_color: None,
+    label_color: None,
+    scan_color: None,
+    heading_align: None,
 };
 
 /// 63 bytes, the WPA maximum, with spaces and punctuation.
@@ -223,5 +227,29 @@ pub fn all() -> Vec<Fixture> {
         landscape,
         Branding::none(),
     );
+    add(
+        "wifi-colors",
+        Document::Wifi(Wifi {
+            heading: Some("Welcome, guests"),
+            heading_color: Some(Ink::Blue),
+            label_color: Some(Ink::Red),
+            scan_color: Some(Ink::Green),
+            ..GUEST
+        }),
+        landscape,
+        synthetic_branding(),
+    );
+    for (name, align) in [("wifi-center", Align::Center), ("wifi-right", Align::Right)] {
+        add(
+            name,
+            Document::Wifi(Wifi {
+                heading: Some("Welcome, guests"),
+                heading_align: Some(align),
+                ..GUEST
+            }),
+            landscape,
+            synthetic_branding(),
+        );
+    }
     out
 }
