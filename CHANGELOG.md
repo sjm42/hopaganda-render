@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (2026-12-19)
 
 - Landscape only: `Rotation` is gone and `Profile::e1002()` takes no argument. Render identities still hash a
   rotation of 0, so every landscape identity and fixture is unchanged. The portrait fixtures are removed.

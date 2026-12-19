@@ -26,7 +26,7 @@ let stream = rendered.frame.compress(); // zlib for BLE; fingerprint() for verif
 |---|---|
 | *(none)* | Firmware: layout, pixels, fingerprint, zlib, and `glyphs` for single lines on local screens |
 | `png` | Host preview PNG from the exact frame (Politburo, tools) |
-| `proto` | `Document::from_operation` for `hopaganda-proto` records |
+| `proto` | `Document::with_operation` for `hopaganda-proto` records |
 | `fixtures` | Shared verification fixtures for cross-target hash comparison |
 
 ```sh

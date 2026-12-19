@@ -2,9 +2,9 @@
 
 ## Public boundary
 
-Inputs are a resolved typed directive, physical width and height, orientation, format, template version, renderer version and deterministic assets. Output is the [shared packed framebuffer](https://github.com/sjm42/hopaganda-proto/blob/master/docs/rendering.md) plus structured layout warnings or a failure. Never depend on host-local fonts, a clock, network data, ESP-IDF or controller-specific palette codes.
+Inputs are a resolved typed directive, landscape panel dimensions and format, template version, renderer version and deterministic assets. Output is the [shared packed framebuffer](https://github.com/sjm42/hopaganda-proto/blob/master/docs/rendering.md) plus structured layout warnings or a failure. Never depend on host-local fonts, a clock, network data, ESP-IDF or controller-specific palette codes.
 
-Politburo supplies localized values. A relay owns layout, font rendering and QR generation. A sign handles controller-specific conversion. Use integer or fixed-point layout where practical, with explicit rounding. Produce a host PNG from the very same pixels. Browser canvas or relay PNG output is deferred. Do not retain framebuffers across requests on the relay.
+The standalone relay accepts typed values from the editor. Politburo will supply the same values for managed signs. A relay owns layout, font rendering and QR generation. A sign handles controller-specific conversion. Use integer or fixed-point layout where practical, with explicit rounding. Produce a host PNG from the very same pixels. The relay web UI previews the pixels with browser canvas. The standalone relay holds its current compressed default frame in RAM and releases the uncompressed rendering buffer.
 
 ## Guest Wi-Fi layout
 
@@ -78,7 +78,7 @@ These choices fill gaps in the design above. Each is local to the renderer unles
   can choose any ink for its heading, labels and scan instruction. Mono and gray draw all text black. QR codes,
   logos and credentials are always black on white. `LAYOUT_REVISION` 5.
 - **Orientation.** Landscape only. Portrait rotation was removed after 1.0.0; render identities still hash a
-  rotation of 0, so they are unchanged.
+  rotation of 0, preserving that input for landscape. A renderer package version change still changes the render identity.
 - **QR.** Medium error correction, raised if the version allows. Largest whole module within the budget, at least
   3 px, otherwise the layout is rejected.
 - **Logo.** Composited on white, thresholded at half luminance and placed flush left, vertically centred, in a white
@@ -104,5 +104,7 @@ These choices fill gaps in the design above. Each is local to the renderer unles
 
 Linux x86_64 release build, `cargo run --release --example preview --features fixtures,png`: about 0.5 ms per
 Wi-Fi layout, under 0.2 ms for text, 2.7–5.7 KB zlib for Wi-Fi frames. Peak heap is one frame (192,000 bytes for
-six colours) plus the QR matrix and small layout vectors. Not yet measured on the ESP32-S3. Reference fingerprints
-live in `tests/fixtures.rs`. Matching S3 output, real phone scans and panel checks are still outstanding.
+six colours) plus the QR matrix and small layout vectors. Reference fingerprints live in `tests/fixtures.rs`. The Wio-LR2021 bench
+relay rendered a revision in 937 ms with about 80 KiB of stack in use. All five templates looked as previewed and a
+phone joined Wi-Fi from the panel QR. Exact Linux/S3 fixture parity is a separate check.
+[Relay hardware evidence](https://github.com/sjm42/hopaganda-relay/blob/master/docs/bring-up.md#hardware-evidence)
