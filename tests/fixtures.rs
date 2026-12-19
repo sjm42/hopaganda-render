@@ -33,18 +33,6 @@ const EXPECTED: &[(&str, &str)] = &[
         "c767cc5169f438c9d3c68e326f8b957894eef374bf76e528727c0ec59c48dab3",
     ),
     (
-        "pattern-color6-90",
-        "c650751c5f9ad49c956a13c51a06fc081a70e7b2f527abfc5d67f3c61c2f6888",
-    ),
-    (
-        "pattern-color6-180",
-        "0f39ee039fa75b1cca24e8fc92fe8f5c05b4bc9ceca8ea88b0bda1c17b02196e",
-    ),
-    (
-        "pattern-color6-270",
-        "34270610f7ceb54c5c7224bc679ccef0c75065d7d359bef1374c0fad42ab3869",
-    ),
-    (
         "pattern-mono",
         "4b228f00cce0c0e8ed86cfdbc011f1b9254bbc596d812657b51335bdab007a09",
     ),
@@ -65,16 +53,8 @@ const EXPECTED: &[(&str, &str)] = &[
         "5737b7ed54acb4c663c4873a69982496c1ae445ba0e74b2d047fbb44f08ef04f",
     ),
     (
-        "wifi-portrait-logo",
-        "cbab86e549d4d6345cab41a62b4460a737c6109b216ab1c30ae7744675091bdf",
-    ),
-    (
         "wifi-long",
         "f7bf2e479f3b76eeb392545477f6bd1a8022d18d96566f5cf1e4ecff8e22ca94",
-    ),
-    (
-        "wifi-long-portrait",
-        "c7d7ed0cae68176d203bd67610ef57e2c2deb8b79a463a75eb996c6e0a6e731c",
     ),
     (
         "wifi-labels",

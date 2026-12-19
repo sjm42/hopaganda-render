@@ -16,7 +16,7 @@ This repository holds the renderer implementation, released as 1.0.0. Read the c
 
 Read [layout design](docs/rendering.md) and [canonical pixels](https://github.com/sjm42/hopaganda-proto/blob/master/docs/rendering.md). Own layout and host preview. Firmware translates canonical indices into controller-native data. Keep inputs deterministic and platform-independent. No ESP-IDF, networking or device I/O. Host PNG is optional for embedded builds.
 
-Use stable Rust for Linux. Run `cargo test --all-features` and check the embedded feature selection (default features, `xtensa-esp32s3-espidf`). Compare packed fixtures and SHA-256 across targets. Include Unicode and markup fallback, all rotations, literal credentials, unbranded builds and independently decoded QR tests. A desktop preview is not a hardware scan.
+Use stable Rust for Linux. Run `cargo test --all-features` and check the embedded feature selection (default features, `xtensa-esp32s3-espidf`). Compare packed fixtures and SHA-256 across targets. Include Unicode and markup fallback, literal credentials, unbranded builds and independently decoded QR tests. A desktop preview is not a hardware scan.
 
 Respect font notices. Never commit private logos. Coordinate any changes to pixel IDs, geometry or template fields with the protocol owner before changing consumers.
 

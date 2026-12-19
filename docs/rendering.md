@@ -17,7 +17,7 @@ The first rich layout displays one visible WPA/WPA2 Personal network. Include bo
 | Right column | Black QR on white with an approximately 300 px square budget |
 | Instruction | Configurable “Scan to connect” below the code |
 
-Allow roughly 20 px margins. For portrait, stack blocks and recompute the available area. Render in logical coordinates and rotate into the native physical frame. Support 0°, 90°, 180° and 270° clockwise.
+Allow roughly 20 px margins. Signs are mounted landscape only, so layouts use the panel's own pixel frame with no rotation.
 
 Preserve case, spaces and punctuation. Reduce font size within a tested legibility range, then wrap at character boundaries without inserting a hyphen or changing the stored value. If the complete credential cannot be shown alongside a valid QR, reject the layout, retain the previous good state and report the error. Never truncate credential or QR content.
 
@@ -48,14 +48,14 @@ Start with compiled templates. A future relay may cache versioned declarative la
 
 ## Verification fixtures
 
-Compare Linux and S3 pixel hashes for plain text, markup, rotated corner labels, monochrome and palette strips, an absent logo and a synthetic logo. Change font or configuration and check invalidation. Test a long guest password, escaping, non-ASCII, whitespace and unsupported characters. Decode QR codes independently from the final packed pixels and compare the recovered credentials byte for byte. Test real Android and iOS scans separately. Report peak memory, render time, compressed size and revision. No reference hashes have been measured yet.
+Compare Linux and S3 pixel hashes for plain text, markup, corner labels, monochrome and palette strips, an absent logo and a synthetic logo. Change font or configuration and check invalidation. Test a long guest password, escaping, non-ASCII, whitespace and unsupported characters. Decode QR codes independently from the final packed pixels and compare the recovered credentials byte for byte. Test real Android and iOS scans separately. Report peak memory, render time, compressed size and revision. No reference hashes have been measured yet.
 
 ## Implementation decisions
 
 These choices fill gaps in the design above. Each is local to the renderer unless marked **coordinate**.
 
 - **Determinism by construction.** Glyphs are committed 1-bit strikes rasterized offline from the pinned font (see
-  [font notices](../assets/fonts/README.md)). Runtime layout, blitting, QR placement and rotation use integers only.
+  [font notices](../assets/fonts/README.md)). Runtime layout, blitting and QR placement use integers only.
   The library cross-compiles for `xtensa-esp32s3-espidf`. Strikes cost about 0.9 MB of flash.
 - **Sizes.** Headings 56 → 40 bold, body 32, labels, instruction and footer 24. Credentials shrink together
   through 32, 28 and 24 bold, then break at character boundaries. 24 px is the legibility floor, chosen on the
@@ -77,7 +77,8 @@ These choices fill gaps in the design above. Each is local to the renderer unles
   on white is faint, so keep it for large bold text. Template text is black, labels blue. The Guest Wi-Fi template
   can choose any ink for its heading, labels and scan instruction. Mono and gray draw all text black. QR codes,
   logos and credentials are always black on white. `LAYOUT_REVISION` 5.
-- **Rotation.** Clockwise: at 90° the logical top-left lands at the physical top-right.
+- **Orientation.** Landscape only. Portrait rotation was removed after 1.0.0; render identities still hash a
+  rotation of 0, so they are unchanged.
 - **QR.** Medium error correction, raised if the version allows. Largest whole module within the budget, at least
   3 px, otherwise the layout is rejected.
 - **Logo.** Composited on white, thresholded at half luminance and placed flush left, vertically centred, in a white
@@ -90,7 +91,7 @@ These choices fill gaps in the design above. Each is local to the renderer unles
 - **Warnings.** At most 32 per render, deduplicated, ending in `More` when capped. Errors never carry credential
   text, and `Debug` output for documents and frames hides content.
 - **Test pattern.** A local `Document::TestPattern` with palette strips, border, corner labels and an up arrow, for
-  checking palette order and rotation on a panel. It has no wire template.
+  checking palette order and orientation on a panel. It has no wire template.
 
 ### Open questions
 

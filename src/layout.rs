@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Compiled templates. All geometry is integer pixels in the logical (rotated) frame.
+//! Compiled templates. All geometry is integer pixels in the panel's landscape frame.
 
 use alloc::{format, vec::Vec};
 
@@ -621,7 +621,7 @@ fn information(
     Ok(())
 }
 
-/// Palette strips, a border, corner labels and an up arrow, for checking colour order and rotation on a panel.
+/// Palette strips, a border, corner labels and an up arrow, for checking colour order and orientation on a panel.
 fn test_pattern(canvas: &mut Canvas, warnings: &mut Vec<Warning>) -> Result<(), RenderError> {
     let (w, h) = (canvas.width(), canvas.height());
     let format = canvas.format();

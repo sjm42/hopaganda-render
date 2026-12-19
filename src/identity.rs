@@ -45,7 +45,9 @@ pub fn identity(document: &Document<'_>, profile: &Profile, branding: &Branding<
     w.0.update([profile.format.id()]);
     w.0.update(profile.width.to_le_bytes());
     w.0.update(profile.height.to_le_bytes());
-    w.0.update(profile.rotation.degrees().to_le_bytes());
+    // Where the rotation in degrees was hashed before panels became landscape only: always 0, so identities are
+    // unchanged.
+    w.0.update(0u16.to_le_bytes());
     let (id, revision) = document.template().unwrap_or((0, 0));
     w.0.update(id.to_le_bytes());
     w.0.update(revision.to_le_bytes());

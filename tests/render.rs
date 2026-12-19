@@ -2,7 +2,7 @@
 //! Layout behaviour checked on final packed pixels.
 
 use hopaganda_render::{
-    Branding, Document, Field, Format, Frame, Profile, RenderError, Rotation, Warning, Wifi, identity, render,
+    Branding, Document, Field, Format, Frame, Profile, RenderError, Warning, Wifi, identity, render,
 };
 
 const GUEST: Wifi<'static> = Wifi {
@@ -20,23 +20,11 @@ const GUEST: Wifi<'static> = Wifi {
 };
 
 fn landscape() -> Profile {
-    Profile::e1002(Rotation::Deg0)
+    Profile::e1002()
 }
 
 fn rendered(document: &Document<'_>, profile: &Profile) -> Frame {
     render(document, profile, &Branding::none()).unwrap().frame
-}
-
-/// Rotate a physical frame 180°.
-fn rotate_180(frame: &Frame) -> Vec<u8> {
-    let (w, h) = (frame.width(), frame.height());
-    let mut out = Vec::with_capacity(usize::from(w) * usize::from(h));
-    for y in 0..h {
-        for x in 0..w {
-            out.push(frame.get(w - 1 - x, h - 1 - y).unwrap());
-        }
-    }
-    out
 }
 
 fn indices(frame: &Frame) -> Vec<u8> {
@@ -90,33 +78,21 @@ fn parse_wifi(payload: &str) -> (String, String, String) {
 }
 
 #[test]
-fn renders_physical_sized_frames_in_every_rotation() {
-    for rotation in Rotation::ALL {
-        let frame = rendered(&Document::TestPattern, &Profile::e1002(rotation));
-        assert_eq!(
-            (frame.width(), frame.height(), frame.as_bytes().len()),
-            (800, 480, 192_000)
-        );
-    }
-    let r0 = rendered(&Document::TestPattern, &Profile::e1002(Rotation::Deg0));
-    let r180 = rendered(&Document::TestPattern, &Profile::e1002(Rotation::Deg180));
-    let r90 = rendered(&Document::TestPattern, &Profile::e1002(Rotation::Deg90));
-    let r270 = rendered(&Document::TestPattern, &Profile::e1002(Rotation::Deg270));
-    assert_eq!(rotate_180(&r0), indices(&r180));
-    assert_eq!(rotate_180(&r90), indices(&r270));
-    assert_ne!(indices(&r0), indices(&r90));
+fn renders_panel_sized_frames() {
+    let frame = rendered(&Document::TestPattern, &landscape());
+    assert_eq!(
+        (frame.width(), frame.height(), frame.as_bytes().len()),
+        (800, 480, 192_000)
+    );
 }
 
 #[test]
-fn rotation_is_clockwise() {
-    // The "TL" corner label sits near the logical top-left corner. At 90° clockwise it lands top-right.
+fn text_starts_top_left() {
     let ink = |frame: &Frame, x0: u16, y0: u16| {
         (y0..y0 + 60).any(|y| (x0..x0 + 60).any(|x| frame.get(x, y).is_some_and(|i| i != 0)))
     };
-    let r0 = rendered(&Document::PlainText { text: "TL" }, &Profile::e1002(Rotation::Deg0));
-    let r90 = rendered(&Document::PlainText { text: "TL" }, &Profile::e1002(Rotation::Deg90));
-    assert!(ink(&r0, 10, 10) && !ink(&r0, 730, 10));
-    assert!(ink(&r90, 730, 10) && !ink(&r90, 10, 10));
+    let frame = rendered(&Document::PlainText { text: "TL" }, &landscape());
+    assert!(ink(&frame, 10, 10) && !ink(&frame, 730, 10));
 }
 
 #[test]
@@ -146,29 +122,22 @@ fn wifi_qr_decodes_to_exact_credentials_in_every_rotation() {
         ("x", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"),
     ];
     for (ssid, passphrase) in cases {
-        for rotation in Rotation::ALL {
-            for format in [Format::Color6, Format::Mono] {
-                let profile = Profile {
-                    format,
-                    rotation,
-                    width: 800,
-                    height: 480,
-                };
-                let frame = rendered(
-                    &Document::Wifi(Wifi {
-                        ssid,
-                        passphrase,
-                        ..GUEST
-                    }),
-                    &profile,
-                );
-                let decoded = decode_qr(&frame);
-                assert_eq!(decoded.len(), 1, "{ssid} {rotation:?}");
-                let (kind, got_ssid, got_pass) = parse_wifi(&decoded[0]);
-                assert_eq!(kind, "WPA");
-                assert_eq!(got_ssid.as_bytes(), ssid.as_bytes());
-                assert_eq!(got_pass.as_bytes(), passphrase.as_bytes());
-            }
+        for format in [Format::Color6, Format::Mono] {
+            let profile = Profile { format, ..landscape() };
+            let frame = rendered(
+                &Document::Wifi(Wifi {
+                    ssid,
+                    passphrase,
+                    ..GUEST
+                }),
+                &profile,
+            );
+            let decoded = decode_qr(&frame);
+            assert_eq!(decoded.len(), 1, "{ssid} {format:?}");
+            let (kind, got_ssid, got_pass) = parse_wifi(&decoded[0]);
+            assert_eq!(kind, "WPA");
+            assert_eq!(got_ssid.as_bytes(), ssid.as_bytes());
+            assert_eq!(got_pass.as_bytes(), passphrase.as_bytes());
         }
     }
 }
@@ -176,10 +145,8 @@ fn wifi_qr_decodes_to_exact_credentials_in_every_rotation() {
 #[test]
 fn text_qr_is_literal() {
     let qr_text = "https://example.com/menu?a=1;b=*bold*&c=[red]";
-    for rotation in [Rotation::Deg0, Rotation::Deg90] {
-        let frame = rendered(&Document::TextQr { body: "Menu", qr_text }, &Profile::e1002(rotation));
-        assert_eq!(decode_qr(&frame), [qr_text]);
-    }
+    let frame = rendered(&Document::TextQr { body: "Menu", qr_text }, &landscape());
+    assert_eq!(decode_qr(&frame), [qr_text]);
 }
 
 #[test]
@@ -374,10 +341,6 @@ fn identity_tracks_visible_inputs_only() {
             &profile,
             &none
         )
-    );
-    assert_ne!(
-        base,
-        identity(&Document::Wifi(GUEST), &Profile::e1002(Rotation::Deg180), &none)
     );
     assert_ne!(
         base,

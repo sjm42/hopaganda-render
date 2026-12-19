@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Landscape only: `Rotation` is gone and `Profile::e1002()` takes no argument. Render identities still hash a
+  rotation of 0, so every landscape identity and fixture is unchanged. The portrait fixtures are removed.
+- `bitmap`: the relay's 5 × 7 OLED font, now shared, with `%` added and `width` and scaled `draw` helpers. Displays
+  draw their status line with it.
+
 ## 1.0.0 (2026-12-19)
 
 The first release of the standalone system: relay, displays and no central service. Developed as 0.2.0.

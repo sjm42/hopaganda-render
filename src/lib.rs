@@ -12,6 +12,7 @@ extern crate alloc;
 use alloc::vec::Vec;
 use core::fmt;
 
+pub mod bitmap;
 mod canvas;
 #[cfg(feature = "fixtures")]
 pub mod fixtures;
@@ -29,7 +30,7 @@ mod assets {
     include!(concat!(env!("OUT_DIR"), "/assets.rs"));
 }
 
-pub use canvas::{Profile, Rotation};
+pub use canvas::Profile;
 pub use frame::{Format, Frame, FrameError};
 pub use identity::identity;
 pub use text::Align;
@@ -421,7 +422,7 @@ pub struct Rendered {
 
 /// Render one document into a fresh physical frame.
 pub fn render(document: &Document<'_>, profile: &Profile, branding: &Branding<'_>) -> Result<Rendered, RenderError> {
-    let (width, height) = profile.logical_size();
+    let (width, height) = (profile.width, profile.height);
     if width < MIN_LOGICAL_DIMENSION || height < MIN_LOGICAL_DIMENSION {
         return Err(RenderError::UnsupportedDimensions);
     }

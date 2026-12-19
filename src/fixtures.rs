@@ -4,7 +4,7 @@
 
 use alloc::vec::Vec;
 
-use crate::{Align, Bitmap, Branding, Document, Ink, Profile, Rotation, Wifi, frame::Format};
+use crate::{Align, Bitmap, Branding, Document, Ink, Profile, Wifi, frame::Format};
 
 pub struct Fixture {
     pub name: &'static str,
@@ -84,7 +84,7 @@ const SCRIPTS: &str = "Hyvää päivää! Välkommen, Åsa.\nĄžuolas, Ēriks, 
 const UNSUPPORTED: &str = "Emoji 🎉 and CJK 漢字 fall back\n\tTab and combining A\u{30a} too";
 
 pub fn all() -> Vec<Fixture> {
-    let landscape = Profile::e1002(Rotation::Deg0);
+    let landscape = Profile::e1002();
     let mut out = Vec::new();
     let mut add = |name, document, profile, branding| {
         out.push(Fixture {
@@ -120,15 +120,7 @@ pub fn all() -> Vec<Fixture> {
         Branding::none(),
     );
     add("blank", Document::Blank, landscape, Branding::none());
-    for rotation in Rotation::ALL {
-        let name = match rotation {
-            Rotation::Deg0 => "pattern-color6-0",
-            Rotation::Deg90 => "pattern-color6-90",
-            Rotation::Deg180 => "pattern-color6-180",
-            Rotation::Deg270 => "pattern-color6-270",
-        };
-        add(name, Document::TestPattern, Profile::e1002(rotation), Branding::none());
-    }
+    add("pattern-color6-0", Document::TestPattern, landscape, Branding::none());
     add(
         "pattern-mono",
         Document::TestPattern,
@@ -159,12 +151,6 @@ pub fn all() -> Vec<Fixture> {
         synthetic_branding(),
     );
     add(
-        "wifi-portrait-logo",
-        Document::Wifi(GUEST),
-        Profile::e1002(Rotation::Deg90),
-        synthetic_branding(),
-    );
-    add(
         "wifi-long",
         Document::Wifi(Wifi {
             ssid: ESCAPED_SSID,
@@ -172,16 +158,6 @@ pub fn all() -> Vec<Fixture> {
             ..GUEST
         }),
         landscape,
-        Branding::none(),
-    );
-    add(
-        "wifi-long-portrait",
-        Document::Wifi(Wifi {
-            ssid: ESCAPED_SSID,
-            passphrase: LONG_PASSPHRASE,
-            ..GUEST
-        }),
-        Profile::e1002(Rotation::Deg270),
         Branding::none(),
     );
     add(

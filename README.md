@@ -7,15 +7,15 @@ build, both targets produce identical packed pixels. The relay sends those pixel
 them to a preview PNG.
 
 **1.0.0, used by the relay firmware on hardware.** Implements the [shared packed framebuffer](https://github.com/sjm42/hopaganda-proto/blob/master/docs/rendering.md)
-(formats 1–3, fingerprint, bounded zlib), templates 1–5 plus a local test pattern, author markup, all four rotations,
-locally generated QR codes, the optional build-time logo and render identities. The first target is the
+(formats 1–3, fingerprint, bounded zlib), templates 1–5 plus a local test pattern, author markup,
+locally generated QR codes, a 5 × 7 bitmap font for status text, the optional build-time logo and render identities. The first target is the
 800 × 480 E1002 guest Wi-Fi sign.
 
 ```rust
-use hopaganda_render::{Branding, Document, Profile, Rotation, Wifi, identity, render};
+use hopaganda_render::{Branding, Document, Profile, Wifi, identity, render};
 
 let document = Document::Wifi(Wifi::new("Example-Guest", "example-password"));
-let profile = Profile::e1002(Rotation::Deg0);
+let profile = Profile::e1002();
 let branding = Branding::built_in();
 let key = identity(&document, &profile, &branding); // store with the sign's fingerprint
 let rendered = render(&document, &profile, &branding)?; // Frame + warnings, or an error
