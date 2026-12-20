@@ -84,8 +84,9 @@ These choices fill gaps in the design above. Each is local to the renderer unles
 - **Logo.** Composited on white, thresholded at half luminance and placed flush left, vertically centred, in a white
   256 × 64 box. A logo that fits is never scaled; a larger one is reduced by integer box filtering first.
   `HOPAGANDA_LOGO` can point at another file. A malformed runtime bitmap is ignored. The build watches the logo, or
-  its folder while the file is missing. If the folder did not exist either, run `cargo clean -p hopaganda-render` once
-  after adding the first logo.
+  its folder while the file is missing; Git keeps `branding/` present for that. An unbranded build prints a Cargo
+  warning. If an outside `HOPAGANDA_LOGO` folder did not exist, run `cargo clean -p hopaganda-render` once after
+  creating it.
 - **Identity.** `identity()` hashes renderer version, `LAYOUT_REVISION`, font strikes, profile, template and every
   visible field. The logo counts only when the document draws it. Revisions and timestamps are not inputs.
 - **Warnings.** At most 32 per render, deduplicated, ending in `More` when capped. Errors never carry credential

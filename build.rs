@@ -36,14 +36,23 @@ fn main() -> Result<(), String> {
     let logo_path =
         env::var_os("HOPAGANDA_LOGO").map_or_else(|| PathBuf::from("branding/company-logo.png"), PathBuf::from);
     // Cargo treats a missing watched path as changed, which would rebuild every dependant on every build. Watch the
-    // logo when it exists, else the nearest existing folder that would receive it.
-    let watched = logo_path.ancestors().find(|p| !p.as_os_str().is_empty() && p.exists());
-    if let Some(watched) = watched {
-        println!("cargo:rerun-if-changed={}", watched.display());
-    }
-    let logo = if logo_path.exists() {
+    // logo when it exists, else the folder that would receive it: Git keeps `branding/` present, and adding a file
+    // changes the folder's own time even when the copy keeps an older file time. Never watch further up.
+    let logo = if logo_path.is_file() {
+        println!("cargo:rerun-if-changed={}", logo_path.display());
         Some(convert_logo(&logo_path)?)
     } else {
+        match logo_path.parent().filter(|p| p.is_dir()) {
+            Some(folder) => println!("cargo:rerun-if-changed={}", folder.display()),
+            None => println!(
+                "cargo:warning=The folder for {} is missing: add it, then clean",
+                logo_path.display()
+            ),
+        }
+        println!(
+            "cargo:warning=No logo at {}: this build is unbranded",
+            logo_path.display()
+        );
         None
     };
 

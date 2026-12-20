@@ -28,7 +28,8 @@ rustc-ice-*.txt
 /.env
 /.env.*
 !/.env.example
-/branding/
+/branding/*
+!/branding/README.md
 /company-logo.png
 /private/
 /backups/
