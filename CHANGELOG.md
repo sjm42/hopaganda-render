@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 (2026-12-21)
+
+- Rebuild when a logo is added to a fresh clone: Git keeps `branding/` present and the build watches only the logo or
+  its folder. An unbranded build prints a Cargo warning.
+
 ## 1.2.0 (2026-12-19)
 
 - Landscape only: `Rotation` is gone and `Profile::e1002()` takes no argument. Render identities still hash a
