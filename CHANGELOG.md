@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 (2026-12-22)
+
+- Locked to hopaganda-proto 1.6.0.
+
 ## 1.3.0 (2026-12-21)
 
 - Rebuild when a logo is added to a fresh clone: Git keeps `branding/` present and the build watches only the logo or
