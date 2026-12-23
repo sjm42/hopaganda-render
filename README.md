@@ -6,10 +6,19 @@ One Rust renderer for a Linux preview and the physical sign. Given the same docu
 build, both targets produce identical packed pixels. The relay sends those pixels to the sign. Politburo can convert
 them to a preview PNG.
 
-**1.0.0, used by the relay firmware on hardware.** Implements the [shared packed framebuffer](https://github.com/sjm42/hopaganda-proto/blob/master/docs/rendering.md)
-(formats 1–3, fingerprint, bounded zlib), templates 1–5 plus a local test pattern, author markup,
-locally generated QR codes, a 5 × 7 bitmap font for status text, the optional build-time logo and render identities. The first target is the
-800 × 480 E1002 guest Wi-Fi sign.
+## Features
+
+- **One renderer** for relay, preview and Linux, with identical pixels.
+- **Five templates:** plain text, announcement, guest Wi-Fi with a QR code, text with a QR code, and an information
+  list.
+- **Markup:** headings, bold, italic, centred lines and the panel's colours.
+- **QR codes drawn locally.** Guest credentials are never shortened: a layout that cannot show them in full is refused.
+- **Latin, Greek and Cyrillic text** in JetBrains Mono, with a warning for text that does not fit or has no glyph.
+- **Your own logo,** optional, compiled in at build time.
+- **Six-colour, monochrome and grey** formats of the [shared
+  frame](https://github.com/sjm42/hopaganda-proto/blob/master/docs/rendering.md), with a fingerprint and zlib
+  compression. The first panel is the 800 × 480 E1002.
+- **Small parts for local screens:** single lines of text and a 5 × 7 status font, without the layout engine.
 
 ```rust
 use hopaganda_render::{Branding, Document, Profile, Wifi, identity, render};
@@ -22,7 +31,7 @@ let rendered = render(&document, &profile, &branding)?; // Frame + warnings, or 
 let stream = rendered.frame.compress(); // zlib for BLE; fingerprint() for verification
 ```
 
-| Feature | Use |
+| Cargo feature | Use |
 |---|---|
 | *(none)* | Firmware: layout, pixels, fingerprint, zlib, and `glyphs` for single lines on local screens |
 | `png` | Host preview PNG from the exact frame (Politburo, tools) |
@@ -40,5 +49,6 @@ caller-supplied pixel writer. Naming individual strikes links only those, about 
 layout engine link all 24, about 0.9 MB.
 
 - [Layouts, typography, branding and validation](docs/rendering.md)
-- [Canonical pixels and delivery](https://github.com/sjm42/hopaganda-proto/blob/master/docs/rendering.md) · [Directive schemas](https://github.com/sjm42/hopaganda-proto/blob/master/docs/protocol.md)
+- [Canonical pixels and delivery](https://github.com/sjm42/hopaganda-proto/blob/master/docs/rendering.md) · [Directive
+  schemas](https://github.com/sjm42/hopaganda-proto/blob/master/docs/protocol.md)
 - [Font notices](assets/fonts/README.md) · [Contributing](AGENTS.md) · [Changelog](CHANGELOG.md) · [MIT](LICENSE)
