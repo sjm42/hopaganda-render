@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 (2026-12-28)
+
+- Dependency updates.
+
 ## 1.3.2 (2026-12-27)
 
 - Dependency updates.
