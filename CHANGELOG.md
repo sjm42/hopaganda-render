@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 (2026-12-27)
+
+- Dependency updates.
+
 ## 1.3.1 (2026-12-22)
 
 - Locked to hopaganda-proto 1.6.0.
